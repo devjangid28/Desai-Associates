@@ -1,0 +1,250 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;500;600;700&family=Instrument+Serif&display=swap');
+
+#contact {
+  --ct-ink: #1f1f1d;
+  --ct-btn: #1e1e1e;
+  --ct-btn-hover: #3a3a38;
+  --ct-btn-text: #f4f3ec;
+  --ct-muted: #8c8b86;
+  --ct-serif: 'Instrument Serif', var(--font-display);
+  --ct-sans: 'Archivo Narrow', var(--font-body);
+
+  --contact-wall: #efe9dd;
+  --contact-wall-light: #f6f1e7;
+  --contact-wall-sand: #e7dccb;
+  --contact-wall-shade: #e1d6c4;
+  --contact-light: #fffaf0;
+  --contact-light-opacity: 0.55;
+  --contact-window-halo: 0.25;
+  --contact-mottle-opacity: 0.22;
+  --contact-grain-opacity: 0.05;
+  --contact-leaf: 92, 84, 66;
+  --contact-leaf-opacity: 0.10;
+  --contact-motion: 1;
+  --contact-window-drift: 32s;
+  --contact-leaf-sway: 14s;
+
+  position: relative;
+  overflow: hidden;
+  min-height: 92svh;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  background: var(--contact-wall);
+  color: var(--ct-ink);
+}
+
+#contact .ct-inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- limewash wall: layered hand-applied patches ---------- */
+.contact-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: paint;
+  background:
+    radial-gradient(60% 55% at 18% 22%, var(--contact-wall-light) 0%, transparent 70%),
+    radial-gradient(55% 60% at 82% 30%, var(--contact-wall-sand) 0%, transparent 72%),
+    radial-gradient(70% 55% at 50% 100%, var(--contact-wall-shade) 0%, transparent 75%),
+    radial-gradient(45% 45% at 8% 85%, #e4e2d4 0%, transparent 70%),
+    var(--contact-wall);
+}
+
+/* ---------- soft vignette + grounding fade ---------- */
+.contact-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(31, 31, 29, 0.04) 100%) bottom / 100% 120px no-repeat,
+    radial-gradient(120% 100% at 50% 45%, transparent 55%, rgba(120, 104, 80, 0.08) 100%);
+}
+
+.contact-bg svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- ambient motion: window drift + leaf sway ---------- */
+.contact-bg .c-window {
+  animation: contact-window-drift var(--contact-window-drift) ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.contact-bg .c-leaves {
+  animation: contact-leaf-sway var(--contact-leaf-sway) ease-in-out infinite alternate;
+  will-change: transform;
+  transform-box: fill-box;
+  transform-origin: 15% 85%;
+}
+
+@keyframes contact-window-drift {
+  from {
+    transform: translate(calc(-1.5vw * var(--contact-motion)), calc(-1vh * var(--contact-motion)));
+  }
+  to {
+    transform: translate(calc(1.5vw * var(--contact-motion)), calc(1vh * var(--contact-motion)));
+  }
+}
+
+@keyframes contact-leaf-sway {
+  from {
+    transform: translateX(calc(-8px * var(--contact-motion))) rotate(calc(-1.4deg * var(--contact-motion)));
+  }
+  to {
+    transform: translateX(calc(8px * var(--contact-motion))) rotate(calc(1.4deg * var(--contact-motion)));
+  }
+}
+
+#contact .ct-inner {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  text-align: center;
+  padding: 10vh 5vw;
+}
+
+#contact .ct-label {
+  font-family: var(--ct-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ct-ink);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+}
+
+#contact .ct-label::before,
+#contact .ct-label::after {
+  content: '';
+  width: 7px;
+  height: 15px;
+  border: 1.5px solid currentColor;
+  display: block;
+}
+
+#contact .ct-label::before {
+  border-right: 0;
+}
+
+#contact .ct-label::after {
+  border-left: 0;
+}
+
+#contact .ct-title {
+  font-family: var(--ct-serif);
+  font-weight: 400;
+  font-size: clamp(40px, 3.7vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  margin-top: 28px;
+}
+
+#contact .ct-word-wrap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  margin-right: 0.25em;
+  white-space: nowrap;
+}
+
+#contact .ct-word-wrap:last-child {
+  margin-right: 0;
+}
+
+#contact .ct-word {
+  display: inline-block;
+  will-change: transform;
+}
+
+#contact .ct-paragraph {
+  max-width: 360px;
+  font-family: var(--ct-sans);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--ct-muted);
+  margin-top: 36px;
+}
+
+#contact .ct-btn {
+  width: 240px;
+  height: 54px;
+  margin-top: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ct-sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ct-btn-text);
+  background: var(--ct-btn);
+  border: 1px solid var(--ct-btn);
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+#contact .ct-btn:hover {
+  background: var(--ct-btn-hover);
+  border-color: var(--ct-btn-hover);
+}
+
+#contact .ct-btn:focus-visible {
+  outline: 2px solid var(--ct-ink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .contact-bg .c-leaves {
+    display: none;
+  }
+
+  .contact-bg .c-window {
+    animation-duration: 45s;
+  }
+
+  #contact .ct-title {
+    font-size: 40px;
+  }
+
+  #contact .ct-paragraph {
+    max-width: 80vw;
+    font-size: 19px;
+  }
+
+  #contact .ct-btn {
+    width: min(320px, 80vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-bg .c-window,
+  .contact-bg .c-leaves {
+    animation: none;
+  }
+
+  #contact .ct-word,
+  #contact [data-ct-fade] {
+    opacity: 1;
+    transform: none;
+  }
+}

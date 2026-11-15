@@ -1,0 +1,260 @@
+/* ============================================================
+   Mobile-only responsive layer
+
+   This file contains ONLY mobile/tablet refinements. Every rule
+   lives inside a max-width media query, so desktop ("web screen")
+   styles are never touched. Loaded last (see src/main.jsx) so it
+   wins when specificity is equal.
+   ============================================================ */
+
+/* ---------- < 992px: tablets & phones ---------- */
+@media (max-width: 991px) {
+  :root {
+    --grid-gap: 12px;
+  }
+
+  /* --- demo header --- */
+  .demo-header {
+    padding: 12px 16px;
+  }
+  .demo-header__logo .brand-logo {
+    font-size: 13px;
+  }
+  .demo-header__nav {
+    gap: 18px;
+    font-size: 10px;
+  }
+
+  /* --- hero --- */
+  .hero__content {
+    padding: 56px 20px 20px;
+    gap: 28px;
+  }
+  .hero__title {
+    max-width: 100%;
+    font-size: clamp(30px, 8.5vw, 46px);
+  }
+  .hero__meta {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .hero .l1 {
+    font-size: 10px;
+  }
+
+  /* --- about / mission section side gutters --- */
+  .about,
+  .mission {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  /* --- about --- */
+  .about-s_img,
+  .about-s_lead,
+  .about-s_content {
+    grid-column: 1 / -1;
+  }
+  .about-s_lead {
+    margin-top: 24px;
+  }
+  .about-s_content {
+    margin-top: 20px;
+  }
+  .about-s_desc {
+    grid-column: 1 / -1;
+    padding-right: 0;
+  }
+  .red-line_title {
+    margin-top: 0;
+  }
+
+  /* --- mission --- */
+  .mission-s_title,
+  .mission-s_desc {
+    grid-column: 1 / -1;
+  }
+  .mission-s_title-r {
+    font-size: clamp(30px, 8.5vw, 46px);
+  }
+  .mission-s_content {
+    margin-top: 16px;
+  }
+
+  /* --- preloader: keep the four title words on one line and
+         scaled to the screen (0.55em of the h1 only on small
+         phones; a gentler 0.58em up to tablets) --- */
+  [class*='preloader__title_w'] {
+    font-size: 0.58em;
+  }
+
+  /* --- walkthrough --- */
+  .wt-type {
+    top: 22%;
+  }
+  .wt-type-line1 {
+    font-size: clamp(26px, 8.8vw, 52px);
+  }
+  .wt-type-line2 {
+    font-size: calc(clamp(26px, 8.8vw, 52px) * 0.55);
+  }
+  .wt-caption {
+    max-width: calc(100vw - 32px);
+  }
+  .wt-load-bar-track {
+    width: min(220px, 60vw);
+  }
+  .wt-enter {
+    padding: 12px 22px;
+    font-size: 10px;
+  }
+  .wt-skip {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 9px;
+  }
+  .wt-hint {
+    padding: 10px 16px;
+    font-size: 10px;
+    text-align: center;
+  }
+  .wt-enter:active {
+    background: #c9a86a;
+    color: #090c10;
+  }
+  .wt-skip:active {
+    color: #c9a86a;
+  }
+}
+
+/* ---------- < 768px: phones ---------- */
+@media (max-width: 768px) {
+  /* --- horizontal scroll section: retune the rem-based type
+         scale (root font is 1vw, so rem tokens collapse on small
+         screens); use vw here so titles stay legible --- */
+  .mod-scroll {
+    --supertitulo-l: 12vw;
+    --supertitulo-l-lh: 12vw;
+    --titulo-xxl: 6.2vw;
+    --titulo-xxl-lh: 6.8vw;
+    --titulo-l: 5vw;
+    --titulo-l-lh: 5.8vw;
+    --titulo: 3.4vw;
+    --titulo-lh: 4.3vw;
+    --parrafo: 3vw;
+    --parrafo-lh: 3.9vw;
+    --parrafo-l: 3.2vw;
+    --parrafo-l-lh: 4vw;
+    --parrafo-xl: 3.8vw;
+    --parrafo-xl-lh: 5vw;
+    --wrapper-padd: 14px;
+    --grid-gap: 12px;
+  }
+
+  /* the values/terms column must span the full viewport; without
+     this it collapses to a ~200px strip on phones */
+  .mod-scroll__terms {
+    width: 100vw;
+    min-width: 100vw;
+  }
+
+  .mod-scroll__terms__term {
+    padding: 14px !important;
+  }
+  .mod-scroll__terms__term__wrap-title {
+    gap: 6px;
+  }
+
+  /* stacked term paragraph: physical width (rem root breaks the
+     old min(64vw, 24rem)) */
+  .mod-scroll__terms .mod-scroll__terms__term__text-group {
+    width: min(76vw, 320px);
+  }
+
+  .mod-scroll__projects__item__text {
+    --margin: 12px;
+  }
+
+  /* soft bottom scrim over project images so the corner metadata
+     (year / place) stays legible on bright photos */
+  .mod-scroll__projects__item__image::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 38%;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0));
+  }
+
+  /* last-item ending: scale the giant title lines so each line fits
+     the white block without being clipped */
+  .mod-scroll__projects .last-item-group .last-item__content__title .line {
+    font-size: clamp(15px, 5vw, 40px);
+    line-height: 1.08;
+  }
+
+  .mod-scroll__projects .last-item-group .last-item__content__wrap {
+    padding: 14px;
+  }
+}
+
+/* ---------- < 480px: small phones ---------- */
+@media (max-width: 480px) {
+  .demo-header__nav {
+    gap: 14px;
+    font-size: 9px;
+  }
+  .demo-header__logo .brand-logo {
+    font-size: 12px;
+  }
+
+  .hero__content {
+    padding: 48px 16px 24px;
+    gap: 24px;
+  }
+  .hero__title {
+    font-size: clamp(27px, 8.2vw, 34px);
+  }
+
+  .about,
+  .mission {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .mission-s_title-r {
+    font-size: clamp(27px, 8.2vw, 34px);
+  }
+
+  /* preloader title words share the h1 scale; shrink on small
+     phones so all four words fit one line */
+  [class*='preloader__title_w'] {
+    font-size: 0.55em;
+  }
+  .preloader__logo_p1 {
+    margin-bottom: 12px;
+  }
+  .preloader__desc .l1 {
+    font-size: 10px;
+  }
+}
+
+/* ---------- < 360px: very small devices (iPhone SE etc.) ---------- */
+@media (max-width: 360px) {
+  .demo-header__nav {
+    gap: 10px;
+    font-size: 8.5px;
+  }
+  .hero__title {
+    font-size: 26px;
+  }
+  .mission-s_title-r {
+    font-size: 26px;
+  }
+
+  .mod-scroll__terms .mod-scroll__terms__term__text-group {
+    width: 82vw;
+  }
+}

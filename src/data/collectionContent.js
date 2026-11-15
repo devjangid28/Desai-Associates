@@ -1,0 +1,23 @@
+export const collectionContent = {
+  number: '07',
+  eyebrow: 'THE ROOM COLLECTION',
+  title: ['Twelve rooms', 'to live in.'],
+  lead: 'Every space we design is tailored to the way you live, from the first sketch to the last detail.',
+  count: 'Twelve rooms · Residential and commercial',
+  link: 'START YOUR PROJECT',
+  linkTarget: '#contact',
+  rooms: [
+    { id: 'living-hall', name: 'Living Hall', group: 'Gather', note: 'Warm, layered spaces made for everyday life.', image: { webp: '/assets/rooms/living-hall.webp', jpg: '/assets/rooms/living-hall.jpg' } },
+    { id: 'modular-kitchen', name: 'Modular Kitchen', group: 'Cook', note: 'Clean lines, smart storage and stone surfaces.', image: { webp: '/assets/rooms/modular-kitchen.webp', jpg: '/assets/rooms/modular-kitchen.jpg' } },
+    { id: 'master-bedroom', name: 'Master Bedroom', group: 'Rest', note: 'Calm palettes, soft textures and quiet light.', image: { webp: '/assets/rooms/master-bedroom.webp', jpg: '/assets/rooms/master-bedroom.jpg' } },
+    { id: 'dining-area', name: 'Dining Area', group: 'Gather', note: 'A table designed for long conversations.', image: { webp: '/assets/rooms/dining-area.webp', jpg: '/assets/rooms/dining-area.jpg' } },
+    { id: 'home-office', name: 'Home Office', group: 'Work', note: 'Focused corners that still feel like home.', image: { webp: '/assets/rooms/home-office.webp', jpg: '/assets/rooms/home-office.jpg' } },
+    { id: 'kids-room', name: 'Kids Room', group: 'Play', note: 'Playful, safe and ready to grow with them.', image: { webp: '/assets/rooms/kids-room.webp', jpg: '/assets/rooms/kids-room.jpg' } },
+    { id: 'walk-in-wardrobe', name: 'Walk-in Wardrobe', group: 'Store', note: 'Everything in its place, beautifully lit.', image: { webp: '/assets/rooms/walk-in-wardrobe.webp', jpg: '/assets/rooms/walk-in-wardrobe.jpg' } },
+    { id: 'bathroom-spa', name: 'Bathroom and Spa', group: 'Restore', note: 'Natural stone, soft light and a slow start to the day.', image: { webp: '/assets/rooms/bathroom-spa.webp', jpg: '/assets/rooms/bathroom-spa.jpg' } },
+    { id: 'pooja-room', name: 'Pooja Room', group: 'Stillness', note: 'A serene corner shaped by craft and tradition.', image: { webp: '/assets/rooms/pooja-room.webp', jpg: '/assets/rooms/pooja-room.jpg' } },
+    { id: 'balcony-terrace', name: 'Balcony and Terrace', group: 'Outdoors', note: 'Planting, seating and an extension of the home.', image: { webp: '/assets/rooms/balcony-terrace.webp', jpg: '/assets/rooms/balcony-terrace.jpg' } },
+    { id: 'entrance-foyer', name: 'Entrance Foyer', group: 'Welcome', note: "The first impression, composed with care.", image: { webp: '/assets/rooms/entrance-foyer.webp', jpg: '/assets/rooms/entrance-foyer.jpg' } },
+    { id: 'commercial-interior', name: 'Commercial Interior', group: 'Workplace', note: "Offices and boutiques that carry a brand's character.", image: { webp: '/assets/rooms/commercial-interior.webp', jpg: '/assets/rooms/commercial-interior.jpg' } },
+  ],
+}

@@ -1,0 +1,738 @@
+{
+ "target": "ref",
+ "viewport": {
+  "w": 390,
+  "h": 844
+ },
+ "pin": {
+  "start": 0,
+  "dist": 0,
+  "stageH": 1139
+ },
+ "progress0": {
+  "sy": 0,
+  "iw": 390,
+  "ih": 844,
+  "stage": {
+   "l": 0,
+   "r": 390,
+   "t": 24835.34,
+   "b": 25974.73,
+   "w": 390,
+   "h": 1139.39,
+   "pos": "relative"
+  },
+  "h2": {
+   "l": 35.09,
+   "r": 348.84,
+   "t": 25325.28,
+   "b": 25443.84,
+   "w": 313.75,
+   "h": 118.56,
+   "style": {
+    "fontFamily": "ReposeDisplay, \"Instrument Serif\", Georgia, \"Times New Roman\", times, serif",
+    "fontSize": "62.4px",
+    "fontWeight": "400",
+    "fontStyle": "normal",
+    "lineHeight": "59.28px",
+    "letterSpacing": "-1.56px",
+    "wordSpacing": "0px",
+    "textTransform": "none",
+    "color": "rgb(240, 238, 230)",
+    "opacity": "1",
+    "zIndex": "5",
+    "position": "absolute",
+    "left": "35.1px",
+    "top": "489.938px",
+    "right": "41.1562px",
+    "bottom": "530.891px",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "gap": "normal",
+    "width": "313.75px",
+    "height": "118.562px"
+   }
+  },
+  "h2em": {
+   "l": 35.09,
+   "r": 348.84,
+   "t": 25373.56,
+   "b": 25454.56,
+   "w": 313.75,
+   "h": 81,
+   "style": {
+    "fontFamily": "ReposeDisplay, \"Instrument Serif\", Georgia, \"Times New Roman\", times, serif",
+    "fontSize": "62.4px",
+    "fontWeight": "400",
+    "fontStyle": "italic",
+    "lineHeight": "59.28px",
+    "letterSpacing": "-1.56px"
+   }
+  },
+  "lines": [
+   {
+    "l": 35.09,
+    "t": 25314.28,
+    "r": 298.98,
+    "b": 25395.28,
+    "w": 263.89,
+    "h": 81
+   },
+   {
+    "l": 50.69,
+    "t": 25373.56,
+    "r": 348.84,
+    "b": 25454.56,
+    "w": 298.16,
+    "h": 81
+   }
+  ],
+  "gInk": {
+   "l": 186.72,
+   "t": 25373.56,
+   "r": 210.19,
+   "b": 25454.56,
+   "w": 23.47,
+   "h": 81
+  },
+  "caption": {
+   "l": 35.09,
+   "r": 354.91,
+   "t": 25852.38,
+   "b": 25906.38,
+   "w": 319.81,
+   "h": 54,
+   "style": {
+    "fontFamily": "ReposeSans, Manrope, system-ui, -apple-system, \"Segoe UI\", roboto, sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "fontStyle": "normal",
+    "lineHeight": "24.8px",
+    "letterSpacing": "normal",
+    "wordSpacing": "0px",
+    "textTransform": "none",
+    "color": "rgb(240, 238, 230)",
+    "opacity": "1",
+    "zIndex": "4",
+    "position": "absolute",
+    "left": "35.1px",
+    "top": "1017.03px",
+    "right": "35.1px",
+    "bottom": "68.3594px",
+    "display": "flex",
+    "flexDirection": "row",
+    "alignItems": "flex-start",
+    "gap": "25px",
+    "width": "319.812px",
+    "height": "54px"
+   }
+  },
+  "capSpan": {
+   "l": 35.09,
+   "r": 131.58,
+   "t": 25852.38,
+   "b": 25867.22,
+   "w": 96.48,
+   "h": 14.84,
+   "style": {
+    "fontFamily": "ReposeSans, Manrope, system-ui, -apple-system, \"Segoe UI\", roboto, sans-serif",
+    "fontSize": "9px",
+    "fontWeight": "400",
+    "fontStyle": "normal",
+    "lineHeight": "14.85px",
+    "letterSpacing": "1.08px",
+    "wordSpacing": "0px",
+    "textTransform": "none",
+    "color": "rgb(240, 238, 230)",
+    "opacity": "1",
+    "zIndex": "auto",
+    "position": "static",
+    "left": "auto",
+    "top": "auto",
+    "right": "auto",
+    "bottom": "auto",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "gap": "normal",
+    "width": "96.4844px",
+    "height": "14.8438px"
+   }
+  },
+  "capP": {
+   "l": 226.31,
+   "r": 354.91,
+   "t": 25852.38,
+   "b": 25906.38,
+   "w": 128.59,
+   "h": 54,
+   "style": {
+    "fontFamily": "ReposeSans, Manrope, system-ui, -apple-system, \"Segoe UI\", roboto, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "fontStyle": "normal",
+    "lineHeight": "18px",
+    "letterSpacing": "normal",
+    "wordSpacing": "0px",
+    "textTransform": "none",
+    "color": "rgb(240, 238, 230)",
+    "opacity": "1",
+    "zIndex": "auto",
+    "position": "static",
+    "left": "auto",
+    "top": "auto",
+    "right": "auto",
+    "bottom": "auto",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "gap": "normal",
+    "width": "128.594px",
+    "height": "54px"
+   },
+   "lines": [
+    {
+     "l": 226.31,
+     "t": 25852.38,
+     "r": 296.77,
+     "b": 25869.38,
+     "w": 70.45,
+     "h": 17
+    },
+    {
+     "l": 226.31,
+     "t": 25870.38,
+     "r": 333.34,
+     "b": 25887.38,
+     "w": 107.03,
+     "h": 17
+    },
+    {
+     "l": 226.31,
+     "t": 25888.38,
+     "r": 354.91,
+     "b": 25905.38,
+     "w": 128.59,
+     "h": 17
+    }
+   ]
+  },
+  "stack": [
+   {
+    "k": "h2",
+    "z": "5",
+    "display": "block"
+   },
+   {
+    "k": "caption",
+    "z": "4",
+    "display": "flex"
+   },
+   {
+    "k": "wide",
+    "z": "auto",
+    "display": "block"
+   },
+   {
+    "k": "tall",
+    "z": "4",
+    "display": "block"
+   },
+   {
+    "k": "bedroom",
+    "z": "2",
+    "display": "block"
+   },
+   {
+    "k": "eyebrow",
+    "z": "5",
+    "display": "flex"
+   }
+  ]
+ },
+ "progress05": {
+  "sy": 0,
+  "iw": 390,
+  "ih": 844,
+  "stage": {
+   "l": 0,
+   "r": 390,
+   "t": 24835.34,
+   "b": 25974.73,
+   "w": 390,
+   "h": 1139.39,
+   "pos": "relative"
+  },
+  "h2": {
+   "l": 35.09,
+   "r": 348.84,
+   "t": 25325.28,
+   "b": 25443.84,
+   "w": 313.75,
+   "h": 118.56,
+   "style": {
+    "fontFamily": "ReposeDisplay, \"Instrument Serif\", Georgia, \"Times New Roman\", times, serif",
+    "fontSize": "62.4px",
+    "fontWeight": "400",
+    "fontStyle": "normal",
+    "lineHeight": "59.28px",
+    "letterSpacing": "-1.56px",
+    "wordSpacing": "0px",
+    "textTransform": "none",
+    "color": "rgb(240, 238, 230)",
+    "opacity": "1",
+    "zIndex": "5",
+    "position": "absolute",
+    "left": "35.1px",
+    "top": "489.938px",
+    "right": "41.1562px",
+    "bottom": "530.891px",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "gap": "normal",
+    "width": "313.75px",
+    "height": "118.562px"
+   }
+  },
+  "h2em": {
+   "l": 35.09,
+   "r": 348.84,
+   "t": 25373.56,
+   "b": 25454.56,
+   "w": 313.75,
+   "h": 81,
+   "style": {
+    "fontFamily": "ReposeDisplay, \"Instrument Serif\", Georgia, \"Times New Roman\", times, serif",
+    "fontSize": "62.4px",
+    "fontWeight": "400",
+    "fontStyle": "italic",
+    "lineHeight": "59.28px",
+    "letterSpacing": "-1.56px"
+   }
+  },
+  "lines": [
+   {
+    "l": 35.09,
+    "t": 25314.28,
+    "r": 298.98,
+    "b": 25395.28,
+    "w": 263.89,
+    "h": 81
+   },
+   {
+    "l": 50.69,
+    "t": 25373.56,
+    "r": 348.84,
+    "b": 25454.56,
+    "w": 298.16,
+    "h": 81
+   }
+  ],
+  "gInk": {
+   "l": 186.72,
+   "t": 25373.56,
+   "r": 210.19,
+   "b": 25454.56,
+   "w": 23.47,
+   "h": 81
+  },
+  "caption": {
+   "l": 35.09,
+   "r": 354.91,
+   "t": 25852.38,
+   "b": 25906.38,
+   "w": 319.81,
+   "h": 54,
+   "style": {
+    "fontFamily": "ReposeSans, Manrope, system-ui, -apple-system, \"Segoe UI\", roboto, sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "fontStyle": "normal",
+    "lineHeight": "24.8px",
+    "letterSpacing": "normal",
+    "wordSpacing": "0px",
+    "textTransform": "none",
+    "color": "rgb(240, 238, 230)",
+    "opacity": "1",
+    "zIndex": "4",
+    "position": "absolute",
+    "left": "35.1px",
+    "top": "1017.03px",
+    "right": "35.1px",
+    "bottom": "68.3594px",
+    "display": "flex",
+    "flexDirection": "row",
+    "alignItems": "flex-start",
+    "gap": "25px",
+    "width": "319.812px",
+    "height": "54px"
+   }
+  },
+  "capSpan": {
+   "l": 35.09,
+   "r": 131.58,
+   "t": 25852.38,
+   "b": 25867.22,
+   "w": 96.48,
+   "h": 14.84,
+   "style": {
+    "fontFamily": "ReposeSans, Manrope, system-ui, -apple-system, \"Segoe UI\", roboto, sans-serif",
+    "fontSize": "9px",
+    "fontWeight": "400",
+    "fontStyle": "normal",
+    "lineHeight": "14.85px",
+    "letterSpacing": "1.08px",
+    "wordSpacing": "0px",
+    "textTransform": "none",
+    "color": "rgb(240, 238, 230)",
+    "opacity": "1",
+    "zIndex": "auto",
+    "position": "static",
+    "left": "auto",
+    "top": "auto",
+    "right": "auto",
+    "bottom": "auto",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "gap": "normal",
+    "width": "96.4844px",
+    "height": "14.8438px"
+   }
+  },
+  "capP": {
+   "l": 226.31,
+   "r": 354.91,
+   "t": 25852.38,
+   "b": 25906.38,
+   "w": 128.59,
+   "h": 54,
+   "style": {
+    "fontFamily": "ReposeSans, Manrope, system-ui, -apple-system, \"Segoe UI\", roboto, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "fontStyle": "normal",
+    "lineHeight": "18px",
+    "letterSpacing": "normal",
+    "wordSpacing": "0px",
+    "textTransform": "none",
+    "color": "rgb(240, 238, 230)",
+    "opacity": "1",
+    "zIndex": "auto",
+    "position": "static",
+    "left": "auto",
+    "top": "auto",
+    "right": "auto",
+    "bottom": "auto",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "gap": "normal",
+    "width": "128.594px",
+    "height": "54px"
+   },
+   "lines": [
+    {
+     "l": 226.31,
+     "t": 25852.38,
+     "r": 296.77,
+     "b": 25869.38,
+     "w": 70.45,
+     "h": 17
+    },
+    {
+     "l": 226.31,
+     "t": 25870.38,
+     "r": 333.34,
+     "b": 25887.38,
+     "w": 107.03,
+     "h": 17
+    },
+    {
+     "l": 226.31,
+     "t": 25888.38,
+     "r": 354.91,
+     "b": 25905.38,
+     "w": 128.59,
+     "h": 17
+    }
+   ]
+  },
+  "stack": [
+   {
+    "k": "h2",
+    "z": "5",
+    "display": "block"
+   },
+   {
+    "k": "caption",
+    "z": "4",
+    "display": "flex"
+   },
+   {
+    "k": "wide",
+    "z": "auto",
+    "display": "block"
+   },
+   {
+    "k": "tall",
+    "z": "4",
+    "display": "block"
+   },
+   {
+    "k": "bedroom",
+    "z": "2",
+    "display": "block"
+   },
+   {
+    "k": "eyebrow",
+    "z": "5",
+    "display": "flex"
+   }
+  ]
+ },
+ "progress1": {
+  "sy": 0,
+  "iw": 390,
+  "ih": 844,
+  "stage": {
+   "l": 0,
+   "r": 390,
+   "t": 24835.34,
+   "b": 25974.73,
+   "w": 390,
+   "h": 1139.39,
+   "pos": "relative"
+  },
+  "h2": {
+   "l": 35.09,
+   "r": 348.84,
+   "t": 25325.28,
+   "b": 25443.84,
+   "w": 313.75,
+   "h": 118.56,
+   "style": {
+    "fontFamily": "ReposeDisplay, \"Instrument Serif\", Georgia, \"Times New Roman\", times, serif",
+    "fontSize": "62.4px",
+    "fontWeight": "400",
+    "fontStyle": "normal",
+    "lineHeight": "59.28px",
+    "letterSpacing": "-1.56px",
+    "wordSpacing": "0px",
+    "textTransform": "none",
+    "color": "rgb(240, 238, 230)",
+    "opacity": "1",
+    "zIndex": "5",
+    "position": "absolute",
+    "left": "35.1px",
+    "top": "489.938px",
+    "right": "41.1562px",
+    "bottom": "530.891px",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "gap": "normal",
+    "width": "313.75px",
+    "height": "118.562px"
+   }
+  },
+  "h2em": {
+   "l": 35.09,
+   "r": 348.84,
+   "t": 25373.56,
+   "b": 25454.56,
+   "w": 313.75,
+   "h": 81,
+   "style": {
+    "fontFamily": "ReposeDisplay, \"Instrument Serif\", Georgia, \"Times New Roman\", times, serif",
+    "fontSize": "62.4px",
+    "fontWeight": "400",
+    "fontStyle": "italic",
+    "lineHeight": "59.28px",
+    "letterSpacing": "-1.56px"
+   }
+  },
+  "lines": [
+   {
+    "l": 35.09,
+    "t": 25314.28,
+    "r": 298.98,
+    "b": 25395.28,
+    "w": 263.89,
+    "h": 81
+   },
+   {
+    "l": 50.69,
+    "t": 25373.56,
+    "r": 348.84,
+    "b": 25454.56,
+    "w": 298.16,
+    "h": 81
+   }
+  ],
+  "gInk": {
+   "l": 186.72,
+   "t": 25373.56,
+   "r": 210.19,
+   "b": 25454.56,
+   "w": 23.47,
+   "h": 81
+  },
+  "caption": {
+   "l": 35.09,
+   "r": 354.91,
+   "t": 25852.38,
+   "b": 25906.38,
+   "w": 319.81,
+   "h": 54,
+   "style": {
+    "fontFamily": "ReposeSans, Manrope, system-ui, -apple-system, \"Segoe UI\", roboto, sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "fontStyle": "normal",
+    "lineHeight": "24.8px",
+    "letterSpacing": "normal",
+    "wordSpacing": "0px",
+    "textTransform": "none",
+    "color": "rgb(240, 238, 230)",
+    "opacity": "1",
+    "zIndex": "4",
+    "position": "absolute",
+    "left": "35.1px",
+    "top": "1017.03px",
+    "right": "35.1px",
+    "bottom": "68.3594px",
+    "display": "flex",
+    "flexDirection": "row",
+    "alignItems": "flex-start",
+    "gap": "25px",
+    "width": "319.812px",
+    "height": "54px"
+   }
+  },
+  "capSpan": {
+   "l": 35.09,
+   "r": 131.58,
+   "t": 25852.38,
+   "b": 25867.22,
+   "w": 96.48,
+   "h": 14.84,
+   "style": {
+    "fontFamily": "ReposeSans, Manrope, system-ui, -apple-system, \"Segoe UI\", roboto, sans-serif",
+    "fontSize": "9px",
+    "fontWeight": "400",
+    "fontStyle": "normal",
+    "lineHeight": "14.85px",
+    "letterSpacing": "1.08px",
+    "wordSpacing": "0px",
+    "textTransform": "none",
+    "color": "rgb(240, 238, 230)",
+    "opacity": "1",
+    "zIndex": "auto",
+    "position": "static",
+    "left": "auto",
+    "top": "auto",
+    "right": "auto",
+    "bottom": "auto",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "gap": "normal",
+    "width": "96.4844px",
+    "height": "14.8438px"
+   }
+  },
+  "capP": {
+   "l": 226.31,
+   "r": 354.91,
+   "t": 25852.38,
+   "b": 25906.38,
+   "w": 128.59,
+   "h": 54,
+   "style": {
+    "fontFamily": "ReposeSans, Manrope, system-ui, -apple-system, \"Segoe UI\", roboto, sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "400",
+    "fontStyle": "normal",
+    "lineHeight": "18px",
+    "letterSpacing": "normal",
+    "wordSpacing": "0px",
+    "textTransform": "none",
+    "color": "rgb(240, 238, 230)",
+    "opacity": "1",
+    "zIndex": "auto",
+    "position": "static",
+    "left": "auto",
+    "top": "auto",
+    "right": "auto",
+    "bottom": "auto",
+    "display": "block",
+    "flexDirection": "row",
+    "alignItems": "normal",
+    "gap": "normal",
+    "width": "128.594px",
+    "height": "54px"
+   },
+   "lines": [
+    {
+     "l": 226.31,
+     "t": 25852.38,
+     "r": 296.77,
+     "b": 25869.38,
+     "w": 70.45,
+     "h": 17
+    },
+    {
+     "l": 226.31,
+     "t": 25870.38,
+     "r": 333.34,
+     "b": 25887.38,
+     "w": 107.03,
+     "h": 17
+    },
+    {
+     "l": 226.31,
+     "t": 25888.38,
+     "r": 354.91,
+     "b": 25905.38,
+     "w": 128.59,
+     "h": 17
+    }
+   ]
+  },
+  "stack": [
+   {
+    "k": "h2",
+    "z": "5",
+    "display": "block"
+   },
+   {
+    "k": "caption",
+    "z": "4",
+    "display": "flex"
+   },
+   {
+    "k": "wide",
+    "z": "auto",
+    "display": "block"
+   },
+   {
+    "k": "tall",
+    "z": "4",
+    "display": "block"
+   },
+   {
+    "k": "bedroom",
+    "z": "2",
+    "display": "block"
+   },
+   {
+    "k": "eyebrow",
+    "z": "5",
+    "display": "flex"
+   }
+  ]
+ }
+}

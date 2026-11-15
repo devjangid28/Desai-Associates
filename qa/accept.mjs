@@ -500,6 +500,402 @@ try {
   const threeWarnings = warnings.filter((w) => w.startsWith('THREE.'))
   const otherWarnings = warnings.filter((w) => !w.startsWith('THREE.'))
   pass('T6 no console warnings (excluding pre-existing THREE renderOrder noise)', otherWarnings.length === 0, `warnings=${otherWarnings.length} ${otherWarnings.slice(0, 2).join(' | ')} three=${threeWarnings.length}`)
+
+  /* ================= CAPTION PHASE (T1-T5) ================= */
+  const CAP_SIZES = [[1917, 922], [1920, 1080], [1440, 900], [1366, 768], [1280, 720]]
+  const INTER_SRC = 'http://127.0.0.1:5173/?debug=1'
+
+  const waitInteriorsReady = async () => {
+    for (let i = 0; i < 120; i++) {
+      const r = await evalJS(send, `(() => {
+        const pre = document.querySelector('.preloader')
+        const gone = !pre || getComputedStyle(pre).display === 'none'
+        const stage = document.querySelector('#interiors .rp-interior-stage')
+        return gone && !!window.__ST__ && document.fonts.status === 'loaded' && !!stage && stage.getBoundingClientRect().width > 50
+      })()`).catch(() => false)
+      if (r) return true
+      await sleep(400)
+    }
+    return false
+  }
+
+  const interiorsRangeNow = async () => {
+    const v = await evalJS(send, `(() => {
+      const w = document.querySelector('#interiors .rp-interior-wrap')
+      const stage = document.querySelector('#interiors .rp-interior-stage')
+      if (!w || !stage) return null
+      const r = w.getBoundingClientRect()
+      const top = r.top + window.scrollY
+      const dist = w.offsetHeight - stage.offsetHeight
+      return JSON.stringify({ start: top, dist, stageH: stage.offsetHeight })
+    })()`).catch(() => null)
+    return v ? JSON.parse(v) : null
+  }
+
+  const driveInteriors = async (f) => {
+    const P = await interiorsRangeNow()
+    if (!P) return false
+    const y = Math.round(P.start + f * P.dist)
+    await evalJS(send, `(() => {
+      const L = window.__lenis
+      if (L) L.stop()
+      window.scrollTo(0, ${y})
+      document.scrollingElement.scrollTop = ${y}
+      if (window.__ST__ && typeof window.__ST__.update === 'function') window.__ST__.update()
+    })()`)
+    await sleep(250)
+    return true
+  }
+
+  const CAP_GEOM = `
+(() => {
+  const R = (v) => Math.round(v * 100) / 100
+  const rect = (el) => {
+    if (!el) return null
+    const r = el.getBoundingClientRect()
+    return { l: R(r.left), r: R(r.right), t: R(r.top), b: R(r.bottom), w: R(r.width), h: R(r.height) }
+  }
+  const unionRect = (rs) => {
+    let u = null
+    rs.forEach((r) => {
+      if (!r || !r.width) return
+      if (!u) u = { l: r.left, t: r.top, r: r.right, b: r.bottom }
+      else {
+        u.l = Math.min(u.l, r.left); u.t = Math.min(u.t, r.top)
+        u.r = Math.max(u.r, r.right); u.b = Math.max(u.b, r.bottom)
+      }
+    })
+    return u ? { l: R(u.l), t: R(u.t), r: R(u.r), b: R(u.b), w: R(u.r - u.l), h: R(u.b - u.t) } : null
+  }
+  const lineRects = (root) => {
+    const groups = [[]]
+    let cur = groups[0]
+    const walk = (node) => {
+      node.childNodes.forEach((n) => {
+        if (n.nodeType === 3) cur.push(n)
+        else if (n.nodeType === 1) {
+          if (n.tagName === 'BR') { groups.push([]); cur = groups[groups.length - 1]; return }
+          walk(n)
+        }
+      })
+    }
+    walk(root)
+    return groups.map((g) => {
+      const rs = []
+      g.forEach((tn) => {
+        for (let i = 0; i < tn.data.length; i++) {
+          const r = document.createRange()
+          r.setStart(tn, i); r.setEnd(tn, i + 1)
+          const rects = r.getClientRects()
+          for (const rc of rects) rs.push(rc)
+        }
+      })
+      return unionRect(rs)
+    }).filter(Boolean)
+  }
+  const charRect = (root, needle, occ = 0) => {
+    let seen = 0
+    let found = null
+    const walk = (node) => {
+      if (found) return
+      node.childNodes.forEach((n) => {
+        if (found) return
+        if (n.nodeType === 3) {
+          let idx = n.data.indexOf(needle)
+          while (idx >= 0) {
+            if (seen === occ) {
+              const r = document.createRange()
+              r.setStart(n, idx); r.setEnd(n, idx + needle.length)
+              const rc = r.getBoundingClientRect()
+              found = { l: R(rc.left), t: R(rc.top), r: R(rc.right), b: R(rc.bottom), w: R(rc.width), h: R(rc.height) }
+              return
+            }
+            seen++
+            idx = n.data.indexOf(needle, idx + 1)
+          }
+        } else if (n.nodeType === 1) walk(n)
+      })
+    }
+    walk(root)
+    return found
+  }
+  const stage = document.querySelector('#interiors .rp-interior-stage')
+  const h2 = document.querySelector('#interiors .rp-interior-stage h2')
+  const h2em = h2 ? h2.querySelector('em') : null
+  const caption = document.querySelector('#interiors .rp-interior-caption')
+  const capSpan = caption ? caption.querySelector('span') : null
+  const capP = caption ? caption.querySelector('p') : null
+  const cs = (el) => {
+    if (!el) return null
+    const c = getComputedStyle(el)
+    return { fontFamily: c.fontFamily, fontSize: c.fontSize, lineHeight: c.lineHeight, letterSpacing: c.letterSpacing, zIndex: c.zIndex, left: c.left, bottom: c.bottom }
+  }
+  return JSON.stringify({
+    sy: Math.round(window.scrollY),
+    iw: window.innerWidth,
+    ih: window.innerHeight,
+    docW: document.documentElement.scrollWidth,
+    cliW: document.documentElement.clientWidth,
+    stage: rect(stage),
+    h2: { ...rect(h2), style: cs(h2) },
+    h2x: h2 ? (() => { const m = new DOMMatrix(getComputedStyle(h2).transform); return R(m.e) })() : null,
+    lines: h2 ? lineRects(h2) : [],
+    g: h2 ? charRect(h2, 'g', 0) : null,
+    caption: { ...rect(caption), style: cs(caption) },
+    label: rect(capSpan),
+    para: rect(capP),
+    paraLines: capP ? lineRects(capP) : [],
+    tall: rect(document.querySelector('#interiors .rp-interior-tall')),
+    bedroom: rect(document.querySelector('#interiors .rp-interior-bedroom')),
+    eyebrow: rect(document.querySelector('#interiors .rp-eyebrow')),
+    wide: rect(document.querySelector('#interiors .rp-interior-wide')),
+    capVar: stage ? stage.style.getPropertyValue('--caption-left') : null,
+  })
+})()
+`
+
+  const readCapGeom = async () => {
+    for (let k = 0; k < 4; k++) {
+      try { return JSON.parse(await evalJS(send, CAP_GEOM)) } catch { await sleep(150) }
+    }
+    return null
+  }
+
+  const CAP_GLYPHS = `
+(() => {
+  const R = (v) => Math.round(v * 100) / 100
+  const glyphs = []
+  const h2 = document.querySelector('#interiors .rp-interior-stage h2')
+  const walk = (node) => {
+    node.childNodes.forEach((n) => {
+      if (n.nodeType === 3) {
+        for (let i = 0; i < n.data.length; i++) {
+          const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1)
+          const rects = r.getClientRects()
+          for (const rc of rects) { if (rc.width > 0.1) glyphs.push({ l: rc.left, r: rc.right, t: rc.top, b: rc.bottom }) }
+        }
+      } else if (n.nodeType === 1) walk(n)
+    })
+  }
+  walk(h2)
+  const caption = document.querySelector('#interiors .rp-interior-caption')
+  const p = caption.querySelector('p').getBoundingClientRect()
+  const sp = caption.querySelector('span').getBoundingClientRect()
+  const g = document.querySelector('#interiors .rp-interior-stage h2 em')
+  const tn = Array.from(g.childNodes).find((n) => n.nodeType === 3)
+  const idx = tn.data.indexOf('g')
+  const range = document.createRange()
+  range.setStart(tn, idx); range.setEnd(tn, idx + 1)
+  const gRect = range.getBoundingClientRect()
+  const overlap = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t
+  const intersectP = glyphs.filter((x) => overlap(x, p)).length
+  const intersectS = glyphs.filter((x) => overlap(x, sp)).length
+  return JSON.stringify({ intersectP, intersectS, total: glyphs.length, gR: R(gRect.right), pL: R(p.left) })
+})()
+`
+
+  const readCapGlyphs = async () => {
+    for (let k = 0; k < 4; k++) {
+      try { return JSON.parse(await evalJS(send, CAP_GLYPHS)) } catch { await sleep(150) }
+    }
+    return null
+  }
+
+  const runCaptionSize = async (W, H) => {
+    await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false })
+    await send('Page.navigate', { url: INTER_SRC })
+    const ok = await waitInteriorsReady()
+    if (!ok) {
+      pass(`CAPTION[${W}x${H}] ready`, false, 'interiors never ready')
+      return null
+    }
+    await evalJS(send, `(() => { const L = window.__lenis; if (L) { try { L.destroy() } catch (e) {} } })()`).catch(() => {})
+    await driveInteriors(1)
+    const g = await readCapGeom()
+    return g
+  }
+
+  const vwOf = (g, px) => (px / g.iw) * 100
+  const vhOf = (g, px) => (px / g.ih) * 100
+
+  // ---- T1 heading metrics at pin progress 1 ----
+  const t1Rows = []
+  for (const [W, H] of CAP_SIZES) {
+    const g = await runCaptionSize(W, H)
+    if (!g) continue
+    const l1 = g.lines[0]
+    const l2 = g.lines[1]
+    if (!l1 || !l2) { pass(`CAPTION[${W}x${H}] T1 headings`, false, 'missing lines'); continue }
+    const w1vw = vwOf(g, l1.w)
+    const w2vw = vwOf(g, l2.w)
+    const gapVh = vhOf(g, l2.t - l1.t)
+    const kitchenL = g.tall ? g.tall.l : null
+    const line2Right = l2.r
+    const clearPx = kitchenL !== null ? kitchenL - line2Right : null
+    const clearVw = clearPx !== null ? vwOf(g, clearPx) : null
+    const okW1 = Math.abs(w1vw - 38.3) / 38.3 <= 0.03
+    const okW2 = Math.abs(w2vw - 42.4) / 42.4 <= 0.03
+    const okGap = Math.abs(gapVh - 16.4) <= 1
+    const okClear = clearVw !== null && clearVw >= 1.5
+    t1Rows.push({ W, H, w1vw, w2vw, gapVh, clearVw, ok: okW1 && okW2 && okGap && okClear })
+    pass(`CAPTION[${W}x${H}] T1 heading widths/gap/clearance`, okW1 && okW2 && okGap && okClear, `line1=${w1vw.toFixed(2)}vw(${l1.w}px) line2=${w2vw.toFixed(2)}vw(${l2.w}px) gap=${gapVh.toFixed(2)}vh kitchenClear=${clearVw !== null ? clearVw.toFixed(2) : '?'}vw`)
+  }
+  console.log('T1 rows:', t1Rows.map((r) => `${r.W}x${r.H}: L1=${r.w1vw.toFixed(2)}vw L2=${r.w2vw.toFixed(2)}vw gap=${r.gapVh.toFixed(2)}vh clear=${r.clearVw !== null ? r.clearVw.toFixed(2) : '?'}vw`).join(' | '))
+
+  // ---- T2 collision sweep at progress 0..1 ----
+  const t2Fail = []
+  const t2Gaps = []
+  for (const [W, H] of CAP_SIZES) {
+    await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false })
+    await send('Page.navigate', { url: INTER_SRC })
+    await waitInteriorsReady()
+    await evalJS(send, `(() => { const L = window.__lenis; if (L) { try { L.destroy() } catch (e) {} } })()`).catch(() => {})
+    for (let i = 0; i <= 10; i++) {
+      const f = i / 10
+      await driveInteriors(f)
+      const gl = await readCapGlyphs()
+      if (!gl) continue
+      if (gl.intersectP > 0 || gl.intersectS > 0) {
+        t2Fail.push(`${W}x${H}@f=${f} p=${gl.intersectP} l=${gl.intersectS}`)
+      }
+      const minGap = gl.pL - gl.gR
+      const need = f >= 0.999 ? 0.8 * W / 100 : 0
+      if (minGap < need) t2Fail.push(`${W}x${H}@f=${f} gap=${minGap.toFixed(1)}px`)
+      t2Gaps.push({ W, H, f, gap: minGap })
+    }
+  }
+  pass('CAPTION T2 no glyph/caption collisions over sweep', t2Fail.length === 0, `failures=${t2Fail.length} ${t2Fail.slice(0, 4).join(' | ')} minGap@1=${t2Gaps.filter((x) => x.f === 1).length ? Math.min(...t2Gaps.filter((x) => x.f === 1).map((x) => x.gap)).toFixed(1) : '?'}px`)
+
+  // ---- T3 readability at pin progress 1 ----
+  const t3Fail = []
+  const t3Rows = []
+  for (const [W, H] of CAP_SIZES) {
+    const g = await runCaptionSize(W, H)
+    if (!g) continue
+    const stage = g.stage
+    const cap = g.caption
+    const para = g.para
+    const bedroom = g.bedroom
+    const tall = g.tall
+    if (!stage || !cap || !para) { t3Fail.push(`${W}x${H} missing rects`); continue }
+    t3Rows.push({
+      W, H,
+      stage: stage ? `${Math.round(stage.l)}..${Math.round(stage.r)}x${Math.round(stage.t)}..${Math.round(stage.b)}` : '?',
+      cap: cap ? `${Math.round(cap.l)}..${Math.round(cap.r)}x${Math.round(cap.t)}..${Math.round(cap.b)}` : '?',
+      bedroomR: bedroom ? Math.round(bedroom.r) : '?',
+      tallL: tall ? Math.round(tall.l) : '?',
+      paraLines: g.paraLines ? g.paraLines.map((ln) => `${Math.round(ln.l)}..${Math.round(ln.r)}x${Math.round(ln.t)}..${Math.round(ln.b)}`).join(';') : '?',
+    })
+    if (cap.l < stage.l - 1 || cap.r > stage.r + 1 || cap.t < stage.t - 1 || cap.b > stage.b + 1) t3Fail.push(`${W}x${H} caption outside stage cap=[${cap.l},${cap.r},${cap.t},${cap.b}] stage=[${stage.l},${stage.r},${stage.t},${stage.b}]`)
+    if (bedroom && tall) {
+      if (cap.l < bedroom.r - 1 || cap.r > tall.l + 1) t3Fail.push(`${W}x${H} caption not between bedroom/kitchen cap=[${cap.l},${cap.r}] bedroomR=${bedroom.r} tallL=${tall.l}`)
+    }
+    g.paraLines.forEach((ln, i) => {
+      if (ln.l < stage.l - 1 || ln.r > stage.r + 1 || ln.t < stage.t - 1 || ln.b > stage.b + 1) t3Fail.push(`${W}x${H} para line${i} clipped [${ln.l},${ln.r},${ln.t},${ln.b}]`)
+    })
+  }
+  pass('CAPTION T3 readability inside stage / between photos', t3Fail.length === 0, `failures=${t3Fail.length} ${t3Fail.slice(0, 6).join(' | ')}`)
+  console.log('T3 rows:', t3Rows.map((r) => `${r.W}x${r.H}: stage=${r.stage} cap=${r.cap} bedroomR=${r.bedroomR} tallL=${r.tallL} para=${r.paraLines}`).join('\n'))
+
+  // ---- T4 composition vs live reference constants ----
+  const t4Fail = []
+  const t4Rows = []
+  for (const [W, H] of CAP_SIZES) {
+    const g = await runCaptionSize(W, H)
+    if (!g) continue
+    const l1 = g.lines[0]
+    const l2 = g.lines[1]
+    const cap = g.caption
+    const eyebrow = g.eyebrow
+    const wide = g.wide
+    const tall = g.tall
+    const bedroom = g.bedroom
+    const stage = g.stage
+    if (l1) {
+      const errL = Math.abs(vwOf(g, l1.l) - 18.6)
+      const errR = Math.abs(vwOf(g, l1.r) - 57.2)
+      if (errL > 2 || errR > 2) t4Fail.push(`${W}x${H} line1`)
+    }
+    if (l2) {
+      const errL = Math.abs(vwOf(g, l2.l) - 26.6)
+      const errR = Math.abs(vwOf(g, l2.r) - 68.6)
+      if (errL > 2 || errR > 2) t4Fail.push(`${W}x${H} line2`)
+    }
+    if (cap && stage) {
+      const errB = Math.abs(vhOf(g, stage.b - cap.b) - 5.6)
+      if (errB > 2) t4Fail.push(`${W}x${H} caption bottom`)
+    }
+    t4Rows.push({ W, H, l1: l1 ? `${vwOf(g, l1.l).toFixed(1)}..${vwOf(g, l1.r).toFixed(1)}vw` : '?', l2: l2 ? `${vwOf(g, l2.l).toFixed(1)}..${vwOf(g, l2.r).toFixed(1)}vw` : '?', capB: cap ? vhOf(g, stage.b - cap.b).toFixed(1) : '?', eyebrow: eyebrow ? `${vwOf(g, eyebrow.l).toFixed(1)}..${vwOf(g, eyebrow.r).toFixed(1)}vw` : '?', wide: wide ? `${vwOf(g, wide.l).toFixed(1)}..${vwOf(g, wide.r).toFixed(1)}vw` : '?', tall: tall ? `${vwOf(g, tall.l).toFixed(1)}..${vwOf(g, tall.r).toFixed(1)}vw` : '?', bedroom: bedroom ? `${vwOf(g, bedroom.l).toFixed(1)}..${vwOf(g, bedroom.r).toFixed(1)}vw` : '?' })
+  }
+  pass('CAPTION T4 composition vs reference within 2vw/2vh', t4Fail.length === 0, `failures=${t4Fail.length} ${t4Fail.slice(0, 4).join(' | ')}`)
+  console.log('T4 rows:', t4Rows.map((r) => `${r.W}x${r.H}: L1=${r.l1} L2=${r.l2} capBottomVh=${r.capB} eyebrow=${r.eyebrow} wide=${r.wide} tall=${r.tall} bedroom=${r.bedroom}`).join('\n'))
+
+  // ---- T5 regression ----
+  // before/after diff
+  const { execFileSync } = await import('node:child_process')
+  const { writeFileSync } = await import('node:fs')
+  let tmpOut = 'C:\\Users\\DK\\AppData\\Local\\Temp\\opencode\\before-caption2-after.json'
+  try {
+    execFileSync(process.execPath, ['qa/record-before-caption2.mjs', '--out=' + tmpOut], { cwd: 'C:\\Users\\DK\\Desktop\\interior design', stdio: 'ignore', timeout: 240000 })
+  } catch (e) {
+    pass('CAPTION T5 before/after diff empty', false, 'recorder failed: ' + e.message)
+    tmpOut = null
+  }
+  if (tmpOut) {
+    const fs = await import('node:fs')
+    const before = JSON.parse(fs.readFileSync('C:\\Users\\DK\\Desktop\\interior design\\qa\\before-caption2.json', 'utf8'))
+    const after = JSON.parse(fs.readFileSync(tmpOut, 'utf8'))
+    const flatten = (o) => {
+      const out = []
+      const walk = (v, p) => {
+        if (v === null || typeof v !== 'object') { out.push([p, v]); return }
+        if (Array.isArray(v)) v.forEach((x, i) => walk(x, p + '[' + i + ']'))
+        else Object.keys(v).sort().forEach((k) => walk(v[k], p ? p + '.' + k : k))
+      }
+      walk(o, '')
+      return out
+    }
+    const b = new Map(flatten(before))
+    const a = new Map(flatten(after))
+    let diffCount = 0
+    for (const [k, v] of b) {
+      if (!a.has(k)) { diffCount++; continue }
+      const w = a.get(k)
+      if (typeof v === 'number' && typeof w === 'number') {
+        if (Math.abs(v - w) > 0.03) diffCount++
+      } else if (v !== w) diffCount++
+    }
+    for (const [k, v] of a) {
+      if (!b.has(k)) diffCount++
+    }
+    pass('CAPTION T5 before/after diff empty', diffCount === 0, `diffKeys=${diffCount}`)
+    try { fs.unlinkSync(tmpOut) } catch (e) {}
+  }
+  // no horizontal overflow across sizes
+  let overflowBad = 0
+  for (const [W, H] of CAP_SIZES) {
+    const g = await runCaptionSize(W, H)
+    if (g && g.docW > g.cliW + 1) overflowBad++
+  }
+  pass('CAPTION T5 no horizontal overflow', overflowBad === 0, `bad=${overflowBad}`)
+  // caption variable cadence: must NOT update during pin sweeps
+  await send('Emulation.setDeviceMetricsOverride', { width: 1917, height: 922, deviceScaleFactor: 1, mobile: false })
+  await send('Page.navigate', { url: INTER_SRC })
+  await waitInteriorsReady()
+  await evalJS(send, `(() => { const L = window.__lenis; if (L) { try { L.destroy() } catch (e) {} } })()`).catch(() => {})
+  await evalJS(send, `(() => {
+    window.__capSetCount = 0
+    const orig = CSSStyleDeclaration.prototype.setProperty
+    CSSStyleDeclaration.prototype.setProperty = function (p, val) {
+      if (p === '--caption-left') window.__capSetCount++
+      return orig.call(this, p, val)
+    }
+  })()`)
+  for (let passN = 0; passN < 2; passN++) {
+    for (let i = 0; i <= 10; i++) await driveInteriors(i / 10)
+  }
+  const capSetCount = await evalJS(send, 'window.__capSetCount').catch(() => null)
+  pass('CAPTION T5 caption var cached (no per-frame updates)', capSetCount !== null && capSetCount <= 4, `captionVarSets=${capSetCount}`)
 } finally {
   ws.close()
 }

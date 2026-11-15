@@ -8,6 +8,10 @@ import AboutSection from './components/AboutSection.jsx'
 import MissionSection from './components/MissionSection.jsx'
 import WalkthroughSection from './components/WalkthroughSection.jsx'
 import ScrollSection from './components/ScrollSection.jsx'
+import InteriorsSection from './components/InteriorsSection.jsx'
+import CollectionSection from './components/CollectionSection.jsx'
+import ContactSection from './components/ContactSection.jsx'
+import SiteFooter from './components/SiteFooter.jsx'
 import DebugOverlay from './lib/debugOverlay.jsx'
 import './App.css'
 
@@ -136,6 +140,16 @@ export default function App() {
             <ScrollSection />
           </SectionBoundary>
         )}
+        <InteriorsSection />
+        <SectionBoundary>
+          <CollectionSection />
+        </SectionBoundary>
+        <SectionBoundary>
+          <ContactSection />
+        </SectionBoundary>
+        <SectionBoundary>
+          <SiteFooter />
+        </SectionBoundary>
       </div>
     </>
   )
