@@ -8,7 +8,16 @@
 
 .demo-hero {
   position: relative;
+  z-index: 1;
   width: 100%;
+  height: 100vh;
+  min-height: 100vh;
+  height: 100svh;
+  min-height: 100svh;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: clip;
+  background-color: var(--ink);
 }
 
 .demo-header {

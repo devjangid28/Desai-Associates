@@ -2,17 +2,28 @@ import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { setupReveals } from '../lib/scrollReveal.js'
+import { setupMobileAboutReveals } from '../lib/aboutMobileReveal.js'
 import './AboutSection.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
 export default function AboutSection({
   image = '/images/project-s-1.webp',
+  imageSrcset = [
+    { w: 500, src: '/images/project-s-1-500.webp' },
+    { w: 800, src: '/images/project-s-1-800.webp' },
+    { w: 1080, src: '/images/project-s-1-1080.webp' },
+    { w: 1600, src: '/images/project-s-1-1600.webp' },
+    { w: 2000, src: '/images/project-s-1-2000.webp' },
+    { w: 2560, src: '/images/project-s-1.webp' },
+  ],
+  imageAlt = 'Refined lounge interior designed by Desai Associates, with warm wood shelving and soft daylight',
   label = 'About',
   title = 'Desai Associates crafts timeless interiors shaped by architecture, light and material with a deep understanding of contemporary living. Each space begins with a clear vision — to create environments that balance elegance, privacy and enduring comfort. The result is design that is timeless and quietly distinctive.',
   caption = 'To craft exceptional interiors and refined experiences.',
   description = 'Desai Associates combines meticulous detailing with a refined design vision to create exceptional residential and commercial interiors. Our projects embody quality, innovation, and enduring value.\n\nEvery space is approached with an uncompromising attention to detail and a commitment to creating landmark destinations. While our foundations are in India, our vision is global: to shape the world’s most sought-after spaces.',
   cta = 'Learn more',
+  ctaHref = '/about',
   shadowVideo = '/videos/shadow_home.webm',
   shadowPoster = '/images/shadow_home_poster.webp',
 }) {
@@ -21,11 +32,24 @@ export default function AboutSection({
   useEffect(() => {
     const section = sectionRef.current
     if (!section) return
-    const ctx = gsap.context(() => setupReveals(section), section)
-    return () => ctx.revert()
+    const mq = window.matchMedia?.('(max-width: 767px)')
+    let ctx
+    const run = () => {
+      ctx?.revert()
+      ctx = mq?.matches
+        ? gsap.context(() => setupMobileAboutReveals(section), section)
+        : gsap.context(() => setupReveals(section), section)
+    }
+    run()
+    mq?.addEventListener?.('change', run)
+    return () => {
+      mq?.removeEventListener?.('change', run)
+      ctx?.revert()
+    }
   }, [])
 
   const descriptionBlocks = description.split('\n').filter(Boolean)
+  const srcset = imageSrcset.map((s) => `${s.src} ${s.w}w`).join(', ')
 
   return (
     <section id="about" className="section about theme-dark" ref={sectionRef}>
@@ -37,7 +61,15 @@ export default function AboutSection({
             <div className="grid">
               <div className="about-s_img" data-reveal>
                 <div className="img-w">
-                  <img src={image} alt="" loading="eager" />
+                  <img
+                    className="img"
+                    src={image}
+                    srcSet={srcset}
+                    sizes="100vw"
+                    alt={imageAlt}
+                    loading="eager"
+                    onLoad={() => ScrollTrigger.refresh()}
+                  />
                 </div>
                 <div className="about-s_img_line b-mob">
                   <div className="line-t-b light" />
@@ -48,7 +80,7 @@ export default function AboutSection({
                 <div className="red-line_title">
                   <div className="l1 text-dark" data-reveal="p">{label}</div>
                 </div>
-                <h2 className="h2 text-dark text-pretty" data-reveal="p">{title}</h2>
+                <h2 className="h2 text-dark text-pretty" data-reveal="p" aria-label={title}>{title}</h2>
                 <div className="u-64" />
                 <div className="b-mob">
                   <div className="page-divider"><div className="line-h" /></div>
@@ -66,9 +98,9 @@ export default function AboutSection({
                   </div>
                   <div className="about-s_desc">
                     <div className="u-16 b-mob" />
-                    <p className="p1 text-dark" data-reveal="p">
+                    <p className="p1 text-dark" data-reveal="p" aria-label={description}>
                       {descriptionBlocks.map((block, i) => (
-                        <span key={i}>
+                        <span className="p-block" key={i}>
                           {i > 0 && <br />}
                           {block}
                         </span>
@@ -78,7 +110,7 @@ export default function AboutSection({
                     <div className="about-s_btn" data-reveal="ctn">
                       <div className="btn">
                         <div className="btn_label">
-                          <a className="nav-item" href="#mission">
+                          <a className="nav-item" href={ctaHref}>
                             <div className="nav-item_label">
                               <div className="nav-item_label_text">
                                 <div className="l1" hover="text">{cta}</div>
@@ -95,7 +127,7 @@ export default function AboutSection({
                           </svg>
                         </div>
                         <div className="btn_line" hover="line" />
-                        <a className="btn_link" aria-label={cta} href="#mission" />
+                        <a className="btn_link" aria-label={cta} href={ctaHref} />
                       </div>
                     </div>
                   </div>
