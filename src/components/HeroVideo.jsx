@@ -86,8 +86,8 @@ export default function HeroVideo({
     if (v) {
       tl.fromTo(
         v,
-        { scale: 1.1 },
-        { scale: 1, duration: 1.6, ease: 'Out' },
+        { scale: 1.35 },
+        { scale: 1.25, duration: 1.6, ease: 'Out' },
         0,
       )
     }

@@ -3,6 +3,12 @@
   color: var(--ink);
   display: flex;
   flex-flow: column;
+  width: 100%;
+}
+
+.demo-hero {
+  position: relative;
+  width: 100%;
 }
 
 .demo-header {
