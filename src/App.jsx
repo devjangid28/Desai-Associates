@@ -76,7 +76,15 @@ export default function App() {
     window.__lenis = lenis
     lenis.on('scroll', ScrollTrigger.update)
 
+    let rafId
+    const raf = (time) => {
+      lenis.raf(time)
+      rafId = requestAnimationFrame(raf)
+    }
+    rafId = requestAnimationFrame(raf)
+
     return () => {
+      cancelAnimationFrame(rafId)
       if (window.__lenis === lenis) delete window.__lenis
       lenis.destroy()
     }

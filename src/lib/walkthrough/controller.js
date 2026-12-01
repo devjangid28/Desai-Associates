@@ -816,9 +816,6 @@ export class WalkthroughController {
       const dt = Math.min(0.05, (time - this._lastTime) / 1000)
       this._lastTime = time
 
-      const lenis = window.__lenis
-      if (lenis && !this.cancelled) lenis.raf(time * 1000)
-
       if (!this.started || !this.modelReady) return
 
       this.p = damp(this.p, this.pRaw, WALK_CONFIG.P_SMOOTH_TAU, dt)
