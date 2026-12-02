@@ -8,6 +8,7 @@ function modeFromUrl() {
   return {
     debug: params.get('debug') === '1',
     test: params.get('test') === '1',
+    qa: params.get('qa') === '1',
   }
 }
 
@@ -27,8 +28,13 @@ export default function WalkthroughSection() {
   const releaseRef = useRef(null)
   const typeRef = useRef(null)
   const labelsRef = useRef(null)
+  const posterRef = useRef(null)
+  const cueRef = useRef(null)
+  const legendRef = useRef(null)
+  const routeRef = useRef(null)
+  const reducedNavRef = useRef(null)
 
-  const { debug, test } = modeFromUrl()
+  const { debug, test, qa } = modeFromUrl()
   const [pinned] = useState(() => {
     if (test) return false
     if (typeof window === 'undefined') return true
@@ -54,6 +60,11 @@ export default function WalkthroughSection() {
       releaseEl: releaseRef.current,
       typeEl: typeRef.current,
       labelsEl: labelsRef.current,
+      posterEl: posterRef.current,
+      cueEl: cueRef.current,
+      legendEl: legendRef.current,
+      routeEl: routeRef.current,
+      reducedNavEl: reducedNavRef.current,
       debugFields: debugFieldsRef.current,
     })
     controller.init()
@@ -77,6 +88,11 @@ export default function WalkthroughSection() {
     <section ref={stageRef} className={`wt-stage${test ? ' wt-test-mode' : ''}`} aria-label="3D shop walkthrough">
       <canvas ref={canvasRef} className="wt-canvas" />
 
+      <div ref={posterRef} className="wt-poster" />
+
+      <div ref={cueRef} className="wt-scroll-cue"><span className="wt-cue-line"></span><span className="wt-cue-text">Scroll</span></div>
+      <svg ref={routeRef} className="wt-route" aria-hidden="true" />
+
       <div ref={loadWrapRef} className="wt-load">
         <div className="wt-load-bar-track">
           <div ref={loadBarRef} className="wt-load-bar" />
@@ -84,7 +100,7 @@ export default function WalkthroughSection() {
         <span ref={loadTextRef} className="wt-load-text">Loading…</span>
       </div>
 
-      <div ref={errorRef} className="wt-error" style={{ display: 'none' }} />
+      {qa && <div ref={errorRef} className="wt-error" style={{ display: 'none' }} />}
 
       <button ref={enterBtnRef} type="button" className="wt-enter" style={{ display: 'none' }}>
         Enter the shop

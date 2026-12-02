@@ -1,4 +1,4 @@
-import * as THREE from 'three'
+﻿import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -10,6 +10,17 @@ import {
   BG_COLOR,
   phaseNameFor,
 } from './config.js'
+import {
+  cutYForPortrait,
+  roofStatePortrait,
+  glassPlanAmtPortrait,
+  portraitPlanAmt,
+  portraitInsideAmt,
+  portraitExposure,
+  portraitFovFor,
+  getPortraitPose,
+  buildPortraitContext,
+} from './portrait-pose.js'
 
 const UP = new THREE.Vector3(0, 1, 0)
 const smootherstep = (t) => {
@@ -20,6 +31,34 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const damp = (cur, tgt, tau, dt) => cur + (tgt - cur) * (1 - Math.exp(-dt / Math.max(1e-4, tau)))
 const DEG = Math.PI / 180
 const lerpScalar = (a, b, t) => a + (b - a) * t
+
+function triDist2D(tris, t, px, pz) {
+  const o = t * 9
+  const ax = tris[o], az = tris[o + 2]
+  const bx = tris[o + 3], bz = tris[o + 5]
+  const cx = tris[o + 6], cz = tris[o + 8]
+  const abx = bx - ax, abz = bz - az
+  const acx = cx - ax, acz = cz - az
+  const apx = px - ax, apz = pz - az
+  const d00 = abx * abx + abz * abz
+  const d01 = abx * acx + abz * acz
+  const d11 = acx * acx + acz * acz
+  const d20 = apx * abx + apz * abz
+  const d21 = apx * acx + apz * acz
+  const denom = d00 * d11 - d01 * d01
+  let v = denom > 1e-12 ? (d11 * d20 - d01 * d21) / denom : 0
+  let w = denom > 1e-12 ? (d00 * d21 - d01 * d20) / denom : 0
+  if (v < 0) v = 0
+  if (w < 0) w = 0
+  if (v + w > 1) {
+    const s = v + w
+    v /= s
+    w /= s
+  }
+  const sx = ax + v * abx + w * acx
+  const sz = az + v * abz + w * acz
+  return Math.hypot(px - sx, pz - sz)
+}
 
 function makeRadialTexture(stops) {
   const size = 256
@@ -140,6 +179,16 @@ export class WalkthroughController {
     this.pinEl = null
     this.pinTop = 0
     this.pinHeight = 0
+    this.isPortrait = false
+    this.portraitPinHeightSet = false
+    this.portraitReady = false
+    this.portraitPoseCache = null
+    this.portraitPosterFaded = false
+    this.portraitCtx = null
+    this.solidTris = null
+    this.solidGridC = 0.4
+    this.solidGrid = null
+    this.warmLights = []
 
     this.pRaw = 0
     this.p = 0
@@ -206,7 +255,7 @@ export class WalkthroughController {
     this._onResize = () => {
       this._resizePending = true
       this.measureContainer()
-      if (this.modelReady && this.pose.plan) {
+      if (this.modelReady && !this.isPortrait && this.pose.plan) {
         this.fitPlanCamera()
         this.pose.plan.pos.copy(this.outV).multiplyScalar(this.planDist).addScaledVector(UP, this.planHeight)
         this.pose.plan.pos.addScaledVector(this.planRight, this.planOffset.tx)
@@ -214,6 +263,7 @@ export class WalkthroughController {
         this.labelLayout = null
       }
     }
+    this._onLoadMeasure = () => this.measureContainer()
     this._onVisibility = () => {}
     this._onPointerDown = (e) => this.onPointerDown(e)
     this._onPointerMove = (e) => this.onPointerMove(e)
@@ -257,7 +307,13 @@ export class WalkthroughController {
 
     window.addEventListener('resize', this._onResize)
     window.addEventListener('scroll', this._onScroll, { passive: true })
+    window.addEventListener('orientationchange', this._onResize)
+    window.addEventListener('load', this._onLoadMeasure)
     document.addEventListener('visibilitychange', this._onVisibility)
+    if (typeof ScrollTrigger !== 'undefined' && ScrollTrigger.addEventListener) {
+      this._stRefresh = () => this.measureContainer()
+      ScrollTrigger.addEventListener('refresh', this._stRefresh)
+    }
     const c = this.ui.canvas
     c.addEventListener('pointerdown', this._onPointerDown)
     c.addEventListener('pointermove', this._onPointerMove)
@@ -282,7 +338,7 @@ export class WalkthroughController {
         <div class="wt-type-mask"><div class="wt-type-line2">${line2}</div></div>
         <div class="wt-type-tagline">${WALK_CONFIG.TAGLINE}</div>`
     }
-    if (this.ui.labelsEl) {
+    if (this.ui.labelsEl && !this.isPortrait) {
       this.ui.labelsEl.innerHTML = ''
       if (!this.labels || !this.labels.length) return
       this.labelEls = this.labels.map((label) => {
@@ -306,7 +362,7 @@ export class WalkthroughController {
       })
       const marker = document.createElement('div')
       marker.className = 'wt-marker'
-      marker.innerHTML = `<span class="wt-marker-tri"></span><span class="wt-marker-text">ENTRANCE</span>`
+      marker.innerHTML = this.isPortrait ? `<span class="wt-marker-tri"></span>` : `<span class="wt-marker-tri"></span><span class="wt-marker-text">ENTRANCE</span>`
       this.ui.labelsEl.appendChild(marker)
       this.markerEl = marker
       if (this.labelsTool) this.buildLabelTool()
@@ -508,6 +564,27 @@ export class WalkthroughController {
     if (this.debug) console.log('[walkthrough] LABELS', JSON.stringify(this.labelReport, null, 1))
   }
 
+  assignPortraitLabels() {
+    const defs = WALK_CONFIG.PORTRAIT_LABELS
+    const glassSet = new Set(this.glassMeshes.map((g) => g.mesh))
+    const props = this.props.filter((m) => !glassSet.has(m))
+    this.labels = defs.map((d) => {
+      let best = -1
+      let bestD = Infinity
+      for (const m of props) {
+        const b = new THREE.Box3().setFromObject(m, true)
+        const c = new THREE.Vector3()
+        b.getCenter(c)
+        const dist = Math.hypot(c.x - d.x, c.z - d.z)
+        if (dist < 1.5 && dist < bestD) {
+          bestD = dist
+          best = this.meshes.indexOf(m)
+        }
+      }
+      return { id: d.id, text: d.text, sub: 'auto', type: 'object', meshIndex: best, offset: [0, 0.35, 0], priority: d.priority, lookY: d.lookY }
+    })
+  }
+
   labelAnchorFor(label) {
     if (label.type === 'zone') {
       return new THREE.Vector3(label.cx, 0.05, label.cz)
@@ -601,11 +678,13 @@ export class WalkthroughController {
   setupRenderer() {
     const canvas = this.ui.canvas
     const dpr = window.devicePixelRatio || 1
-    const cap = this.isTouch ? 1.0 : 1.25
+    const cap = this.isPortrait ? 1.5 : this.isTouch ? 1.0 : 1.25
     this.pixelRatio = Math.min(dpr, cap)
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: this.fx >= 1, powerPreference: 'high-performance' })
+    this.antialias = this.isPortrait && !this.reduced
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: this.antialias, alpha: this.isPortrait || this.fx >= 1, powerPreference: 'high-performance' })
     this.renderer.setPixelRatio(this.pixelRatio)
     this.renderer.setSize(this.stage.clientWidth, this.stage.clientHeight, false)
+    if (this.isPortrait) this.renderer.setClearAlpha(0)
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping
     this.renderer.toneMappingExposure = WALK_CONFIG.MOOD.exposureExt
@@ -622,7 +701,7 @@ export class WalkthroughController {
 
   setupScene() {
     const scene = new THREE.Scene()
-    if (this.fx >= 1) {
+    if (this.isPortrait || this.fx >= 1) {
       scene.background = null
     } else {
       scene.background = new THREE.Color(BG_COLOR)
@@ -641,6 +720,36 @@ export class WalkthroughController {
     const fill = new THREE.PointLight(0xffd9a0, 0.6, 8)
     fill.position.set(0, 2.3, 0)
     scene.add(fill)
+
+    if (this.isPortrait) {
+      const warmPositions = [
+        [1.0, 2.6, 1.0],
+        [-1.2, 2.6, -0.5],
+        [0.6, 2.8, -2.5],
+        [0, 2.6, -3.5],
+      ]
+      const warmTex = makeSoftGlowTexture()
+      for (const [wx, wy, wz] of warmPositions) {
+        const mat = new THREE.MeshBasicMaterial({
+          map: warmTex,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          toneMapped: false,
+          side: THREE.DoubleSide,
+          renderOrder: 16,
+        })
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), mat)
+        m.position.set(wx, wy, wz)
+        m.lookAt(wx, wy - 1, wz)
+        const l = new THREE.PointLight(0xffc98a, 0.55, 9)
+        l.position.set(wx, wy, wz)
+        scene.add(l)
+        scene.add(m)
+        this.warmLights.push({ mesh: m, material: mat, base: 0.85 })
+      }
+    }
   }
 
   setupGround() {
@@ -735,6 +844,30 @@ export class WalkthroughController {
 
   updateMood() {
     const M = WALK_CONFIG.MOOD
+    if (this.isPortrait) {
+      const planLen = portraitPlanAmt(this.p)
+      const insideAmt = portraitInsideAmt(this.p)
+      const insideTarget = insideAmt * M.insideTarget
+      const changed = Math.abs(insideTarget - this.inside) > 0.004 || Math.abs(planLen - this.planAmt) > 0.004
+      this.inside = insideTarget
+      this.planAmt = planLen
+      if (changed) {
+        const sky = new THREE.Color()
+        sky.copy(new THREE.Color(M.hemiSkyExt)).lerp(new THREE.Color(M.hemiSkyInt), insideAmt)
+        this.hemi.color.copy(sky)
+        this.hemi.intensity = M.hemiIntensity * (1 + (M.planHemiFactor - 1) * planLen)
+        const dirPlan = 1 - (1 - M.planDirFactor) * planLen
+        const dirInside = 1 - (1 - M.dirIntensityIntFactor) * insideAmt
+        this.dirLight.intensity = M.dirIntensityExt * dirPlan * dirInside
+        this.renderer.toneMappingExposure = portraitExposure(this.p)
+        const fxScale = insideAmt
+        for (const l of this.warmLights) {
+          l.material.opacity = l.base * fxScale
+          l.mesh.visible = fxScale > 0.01
+        }
+      }
+      return changed
+    }
     const expIn = smootherstep((this.p - M.insideFadeIn0) / (M.insideFadeIn1 - M.insideFadeIn0))
     const fadeOut = 1 - smootherstep((this.p - M.insideFadeOut0) / (M.insideFadeOut1 - M.insideFadeOut0))
     const insideTarget = clamp(Math.min(expIn, fadeOut), 0, 1) * M.insideTarget
@@ -797,8 +930,29 @@ export class WalkthroughController {
 
   measureContainer() {
     if (!this.pinEl) return
+    const w = this.stage ? this.stage.clientWidth : window.innerWidth
+    const h = this.stage ? this.stage.clientHeight : window.innerHeight
+    const portrait = w > 0 && h > 0 && w / h < 1
+    if (portrait !== this.isPortrait) {
+      this.isPortrait = portrait
+      this.portraitPinHeightSet = false
+      this.portraitReady = false
+      this.portraitPoseCache = null
+      if (this.stage) this.stage.classList.toggle('portrait', portrait)
+      if (this.ui.posterEl) this.ui.posterEl.classList.toggle('is-portrait', portrait)
+      if (this.ui.cueEl) this.ui.cueEl.classList.toggle('is-portrait', portrait)
+      if (this.ui.routeEl) this.ui.routeEl.classList.toggle('is-portrait', portrait)
+    }
+    if (portrait && !this.portraitPinHeightSet) {
+      this.pinEl.style.height = `${WALK_CONFIG.PORTRAIT.PIN_HEIGHT_VH}vh`
+      this.portraitPinHeightSet = true
+    } else if (!portrait && this.portraitPinHeightSet) {
+      this.pinEl.style.height = ''
+      this.portraitPinHeightSet = false
+    }
     this.pinTop = this.pinEl.offsetTop
     this.pinHeight = this.pinEl.offsetHeight
+    if (this.modelReady && this.isPortrait) this.ensurePortraitPose()
   }
 
   readProgress() {
@@ -830,9 +984,14 @@ export class WalkthroughController {
       }
 
       this.phase = phaseNameFor(this.p)
-      if (this.updateMood()) this.lastCamKey = ''
-      this.updateEffects()
-      this.updateCamera(dt)
+      try {
+        if (this.updateMood()) this.lastCamKey = ''
+        this.updateEffects()
+        this.updateCamera(dt)
+      } catch (err) {
+        this.showError(err && err.message ? err.message : String(err))
+        return
+      }
 
       const key = this.camKey()
       let render = key !== this.lastCamKey
@@ -851,6 +1010,10 @@ export class WalkthroughController {
         this.perfSamples.push(performance.now() - t0)
         if (this.perfSamples.length > 600) this.perfSamples.shift()
         this.measureQuality(dt)
+        if (this.ui.posterEl && !this.portraitPosterFaded) {
+          this.portraitPosterFaded = true
+          this.ui.posterEl.classList.add('fade-out')
+        }
       }
       this.syncDebug()
     }
@@ -920,7 +1083,7 @@ export class WalkthroughController {
     if (key !== this.lastEffectsKey) {
       this.lastEffectsKey = key
 
-      const cutY = this.cutYFor(p)
+      const cutY = this.isPortrait ? cutYForPortrait(p, this.H) : this.cutYFor(p)
       if (this.structureMesh) {
         const rootPosY = this.shopRoot ? this.shopRoot.position.y : 0
         this.cutUniformObj.value = (cutY - rootPosY - this.structureMesh.position.y) / Math.max(1e-6, this.structureMesh.scale.y)
@@ -931,7 +1094,7 @@ export class WalkthroughController {
       const uPlan = clamp((this.H - cutY) / Math.max(0.001, this.H - WALK_CONFIG.PLAN_WALL_HEIGHT), 0, 1)
       this.planUniform.value = uPlan
 
-      const rs = this.roofState(p)
+      const rs = this.isPortrait ? roofStatePortrait(p) : this.roofState(p)
       if (this.roofGroup) {
         const mat = this.roofMesh.material
         if (Math.abs(rs.opacity - mat.opacity) > 0.004) {
@@ -963,7 +1126,7 @@ export class WalkthroughController {
         }
       }
 
-      const gAmt = this.glassPlanAmt(p)
+      const gAmt = this.isPortrait ? glassPlanAmtPortrait() : this.glassPlanAmt(p)
       for (const g of this.glassMeshes) {
         const target = g.base * gAmt
         if (Math.abs(g.mat.opacity - target) > 0.005) g.mat.opacity = target
@@ -982,7 +1145,29 @@ export class WalkthroughController {
     const nameOp = p < 0.05 ? smootherstep(p / 0.05) : p > 0.08 ? 1 - smootherstep((p - 0.08) / 0.08) : 1
     const typeEl = this.ui.typeEl
     if (typeEl) {
-      if (p <= 0.16) {
+      if (this.isPortrait) {
+        typeEl.style.visibility = 'visible'
+        const s1 = smootherstep(p / 0.05)
+        const s2 = p > 0.05 ? smootherstep((p - 0.05) / 0.025) : 0
+        const top = 56 - 40 * s1 - 10 * s2
+        const inOp = smootherstep(p / 0.015)
+        const outOp = 1 - smootherstep((p - 0.055) / 0.02)
+        typeEl.style.opacity = (inOp * outOp).toFixed(4)
+        typeEl.style.transform = `translate3d(-50%, -50%, 0)`
+        typeEl.style.top = `${top.toFixed(2)}%`
+        const l1 = typeEl.querySelector('.wt-type-line1')
+        const l2 = typeEl.querySelector('.wt-type-line2')
+        const tag = typeEl.querySelector('.wt-type-tagline')
+        if (l1) {
+          l1.style.transform = 'none'
+          l1.style.opacity = '1'
+        }
+        if (l2) {
+          l2.style.transform = 'none'
+          l2.style.opacity = '1'
+        }
+        if (tag) tag.style.opacity = '1'
+      } else if (p <= 0.16) {
         typeEl.style.visibility = 'visible'
         typeEl.style.opacity = nameOp.toFixed(4)
         const tx = p > 0.08 ? -8 * smootherstep((p - 0.08) / 0.08) : 0
@@ -1009,7 +1194,12 @@ export class WalkthroughController {
     }
 
     let labelsOp = 0
-    if (p >= 0.31 && p <= 0.36) {
+    if (this.isPortrait) {
+      if (p >= 0.12 && p <= 0.24) {
+        const e = Math.min(1, (p - 0.12) / 0.02, (0.24 - p) / 0.02)
+        labelsOp = smootherstep(e)
+      }
+    } else if (p >= 0.31 && p <= 0.36) {
       const e = Math.min(1, (p - 0.31) / 0.02, (0.36 - p) / 0.02)
       labelsOp = smootherstep(e)
     }
@@ -1017,7 +1207,7 @@ export class WalkthroughController {
     const h = this.renderer.domElement.height
     const cam = this.camera
 
-    if (this.labelEls.length) {
+    if (!this.isPortrait && this.labelEls.length) {
       const wantLayout = labelsOp > 0.01 && (this.labelLayout === null || this.labelLayout.k !== this.labelLayoutKey())
       if (wantLayout) this.layoutLabels()
       const lay = this.labelLayout
@@ -1045,7 +1235,7 @@ export class WalkthroughController {
       }
     }
 
-    if (this.markerEl && this.markerAnchor) {
+    if (!this.isPortrait && this.markerEl && this.markerAnchor) {
       const bob = 0.04 * Math.sin(p * 40)
       const a = this.markerAnchor.clone()
       a.y += bob
@@ -1063,17 +1253,35 @@ export class WalkthroughController {
       if (!visible) this.markerEl.style.opacity = '0'
     }
 
+    this.updatePortraitOverlays(p)
+
     const cap = this.ui.captionEl
     if (cap) {
       let text = ''
       let op = 1
-      for (const c of WALK_CONFIG.CAPTIONS) {
-        if (p >= c.from && p <= c.to) {
-          text = c.text
-          break
+      if (this.isPortrait) {
+        if (WALK_CONFIG.PORTRAIT.SHOW_CAPTIONS) {
+          const stops = WALK_CONFIG.PORTRAIT_STOPS
+          for (const st of stops) {
+            if (!st.label) continue
+            const segLen = st.to - st.from
+            const holdFrom = st.from + segLen * 0.45
+            if (p >= holdFrom && p <= st.to) {
+              text = st.label
+              op = Math.min(smootherstep((p - holdFrom) / 0.02), 1 - smootherstep((st.to - p) / 0.02))
+              break
+            }
+          }
+        }
+      } else {
+        for (const c of WALK_CONFIG.CAPTIONS) {
+          if (p >= c.from && p <= c.to) {
+            text = c.text
+            break
+          }
         }
       }
-      if (p >= 0.66 && p <= 0.9) {
+      if (!this.isPortrait && p >= 0.66 && p <= 0.9) {
         const pos = this.camera.position
         const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(this.camera.quaternion)
         let best = null
@@ -1110,7 +1318,7 @@ export class WalkthroughController {
     if (progress) progress.style.transform = `scaleY(${clamp(p, 0, 1).toFixed(4)})`
 
     const hint = this.ui.hintEl
-    if (hint && !this.hintShown && p >= WALK_CONFIG.HINT_AT_P && p <= 0.94) {
+    if (hint && !this.hintShown && !this.isPortrait && p >= WALK_CONFIG.HINT_AT_P && p <= 0.94) {
       this.hintShown = true
       hint.classList.add('is-visible')
       this._hintTimer = setTimeout(() => hint.classList.remove('is-visible'), WALK_CONFIG.HINT_KEEP_MS)
@@ -1124,6 +1332,66 @@ export class WalkthroughController {
         rel.dataset.op = String(opRel)
         rel.style.opacity = String(opRel)
       }
+    }
+  }
+
+  updatePortraitOverlays(p) {
+    if (!this.isPortrait) return
+    const ui = this.ui
+    if (ui.cueEl) {
+      const op = p < 0.03 && p >= 0 ? 1 - smootherstep(p / 0.03) : 0
+      const cur = Number(ui.cueEl.style.opacity || 0)
+      if (Math.abs(cur - op) > 0.01) ui.cueEl.style.opacity = String(op)
+    }
+    if (ui.routeEl && this.camera) {
+      const op = p >= 0.15 && p <= 0.245
+        ? smootherstep((p - 0.15) / 0.02) * (1 - smootherstep((p - 0.235) / 0.01))
+        : 0
+      const cur = Number(ui.routeEl.style.opacity || 0)
+      if (Math.abs(cur - op) < 0.01 && cur === 0 && op === 0) {
+        // no-op
+      }
+      if (Math.abs(cur - op) > 0.01) ui.routeEl.style.opacity = String(op)
+      if (op <= 0.01) return
+      const P = WALK_CONFIG.PORTRAIT
+      const pts = [
+        [P.E, 0.05, 3.05],
+        [0.55, 0.05, 2.6],
+        [-1.57, 0.05, 2.5],
+        [-2.4, 0.05, 2.5],
+        [-2.4, 0.05, -1.4],
+        [0.8, 0.05, -1.4],
+        [0.8, 0.05, 2.1],
+        [0.95, 0.05, 2.5],
+        [P.E, 0.05, 2.6],
+        [P.E, 0.05, 6.5],
+      ]
+      const wpx = ui.routeEl.clientWidth || this.stage.clientWidth
+      const hpx = ui.routeEl.clientHeight || this.stage.clientHeight
+      const cam = this.camera
+      let d = ''
+      let len = 0
+      let prev = null
+      for (const [x, y, z] of pts) {
+        const v = new THREE.Vector3(x, y, z).project(cam)
+        if (v.z > 1) continue
+        const sx = (v.x + 1) * 0.5 * wpx
+        const sy = (1 - v.y) * 0.5 * hpx
+        if (prev) len += Math.hypot(sx - prev[0], sy - prev[1])
+        d += `${d ? ' L' : 'M'}${sx.toFixed(1)} ${sy.toFixed(1)}`
+        prev = [sx, sy]
+      }
+      ui.routeEl.setAttribute('viewBox', `0 0 ${wpx} ${hpx}`)
+      let path = ui.routeEl.querySelector('.wt-route-path')
+      if (!path) {
+        path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+        path.setAttribute('class', 'wt-route-path')
+        ui.routeEl.appendChild(path)
+      }
+      path.setAttribute('d', d)
+      const progress = clamp((p - 0.15) / 0.09, 0, 1)
+      path.setAttribute('stroke-dasharray', `${Math.max(1, len)} ${Math.max(1, len)}`)
+      path.setAttribute('stroke-dashoffset', String(len * (1 - progress)))
     }
   }
 
@@ -1180,8 +1448,7 @@ export class WalkthroughController {
       items.push({ x, y, dy: 0, fs, showDims, hidden, w: Math.max(nameW, dimsW, 30), h: nameH + dimsH, zW, nameW, dimsTxt })
     }
     const sep = WALK_CONFIG.LABEL_SEP_PX
-    for (let pass = 0; pass < 10; pass++) {
-      let moved = false
+    if (this.isPortrait) {
       for (let i = 0; i < items.length; i++) {
         if (items[i].hidden) continue
         for (let j = i + 1; j < items.length; j++) {
@@ -1191,12 +1458,32 @@ export class WalkthroughController {
           const dx = Math.max(0, Math.abs(ai.x - aj.x) - (ai.w + aj.w) / 2)
           const dy = Math.max(0, Math.abs(ai.y + ai.dy - (aj.y + aj.dy)) - (ai.h + aj.h) / 2)
           if (dx < sep && dy < sep) {
-            aj.dy += sep - dy
-            moved = true
+            const pi = this.labels[i].priority ?? 99
+            const pj = this.labels[j].priority ?? 99
+            if (pi <= pj) aj.hidden = true
+            else ai.hidden = true
           }
         }
       }
-      if (!moved) break
+    } else {
+      for (let pass = 0; pass < 10; pass++) {
+        let moved = false
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].hidden) continue
+          for (let j = i + 1; j < items.length; j++) {
+            if (items[j].hidden) continue
+            const ai = items[i]
+            const aj = items[j]
+            const dx = Math.max(0, Math.abs(ai.x - aj.x) - (ai.w + aj.w) / 2)
+            const dy = Math.max(0, Math.abs(ai.y + ai.dy - (aj.y + aj.dy)) - (ai.h + aj.h) / 2)
+            if (dx < sep && dy < sep) {
+              aj.dy += sep - dy
+              moved = true
+            }
+          }
+        }
+        if (!moved) break
+      }
     }
     this.labelLayout = { k: this.labelLayoutKey(), items }
     this.labelFitReport = {
@@ -1230,7 +1517,7 @@ export class WalkthroughController {
         <button type="button" class="btn-del">Delete label</button>
         <button type="button" class="btn-copy">Copy config</button>
       </div>
-      <div class="wt-labels-hint">hover object · click select · shift+click floor = zone label · drag label = move · arrows nudge</div>`
+      <div class="wt-labels-hint">hover object Â· click select Â· shift+click floor = zone label Â· drag label = move Â· arrows nudge</div>`
     panel.querySelector('.btn-attach').addEventListener('click', () => this.attachSelectedLabel())
     panel.querySelector('.btn-del').addEventListener('click', () => this.deleteSelectedLabel())
     panel.querySelector('.btn-copy').addEventListener('click', () => this.copyLabelsConfig())
@@ -1432,20 +1719,26 @@ export class WalkthroughController {
     this.look.yaw += (this.look.tarYaw - this.look.yaw) * kDrag
     this.look.pitch += (this.look.tarPitch - this.look.pitch) * kDrag
 
-    const pose = this.computePose(this.p)
-    const pos = pose.pos
+    let pose
+    if (this.isPortrait) {
+      pose = this.reduced ? this.portraitPoseFor(this.reducedP ?? 0.52) : this.portraitPoseFor(this.p)
+    } else {
+      pose = this.computePose(this.p)
+    }
+    const pos = this.isPortrait ? new THREE.Vector3(pose.pos[0], pose.pos[1], pose.pos[2]) : pose.pos
+    const quat = this.isPortrait ? new THREE.Quaternion(pose.quat[0], pose.quat[1], pose.quat[2], pose.quat[3]) : pose.quat
     this.fovTarget = pose.fov
 
-    if (this.p >= 0.66 && this.p <= 0.9) {
+    if (!this.isPortrait && this.p >= 0.66 && this.p <= 0.9) {
       this.clampToInterior(pos)
     }
 
     this.camera.position.copy(pos)
-    this.baseQuat.copy(pose.quat)
+    this.baseQuat.copy(quat)
 
-    const inside = this.p >= 0.66 && this.p <= 0.9
-    const limYaw = (inside ? D.insideYaw : D.outsideYaw) * DEG
-    const limPitch = (inside ? D.insidePitch : 4) * DEG
+    const inside = this.isPortrait ? this.p >= 0.54 : this.p >= 0.66 && this.p <= 0.9
+    const limYaw = (inside ? (this.isPortrait ? D.portraitInsideYaw : D.insideYaw) : this.isPortrait ? D.portraitOutsideYaw : D.outsideYaw) * DEG
+    const limPitch = (inside ? (this.isPortrait ? D.portraitInsidePitch : D.insidePitch) : 4) * DEG
     this.look.yaw = clamp(this.look.yaw, -limYaw, limYaw)
     this.look.pitch = clamp(this.look.pitch, -limPitch, limPitch)
     const eul = new THREE.Euler(this.look.pitch, this.look.yaw, 0, 'YXZ')
@@ -1455,8 +1748,9 @@ export class WalkthroughController {
     this.lensShift = pose.lensShift
     const vw = this.renderer.domElement.width
     const vh = this.renderer.domElement.height
-    if (Math.abs(this.lensShift) > 1e-4 && vw > 0 && vh > 0) {
-      this.camera.setViewOffset(vw, vh, 0, this.lensShift * vh, vw, vh)
+    const lensShiftX = this.isPortrait ? pose.lensShiftX || 0 : 0
+    if ((Math.abs(this.lensShift) > 1e-4 || Math.abs(lensShiftX) > 1e-4) && vw > 0 && vh > 0) {
+      this.camera.setViewOffset(vw, vh, lensShiftX * vw, this.lensShift * vh, vw, vh)
     } else {
       this.camera.clearViewOffset()
     }
@@ -1564,6 +1858,118 @@ export class WalkthroughController {
     return { pos, quat, fov, lensShift }
   }
 
+  ensurePortraitPose() {
+    if (this.portraitReady) return
+    this.portraitCtx = buildPortraitContext({
+      H: this.H,
+      hx: this.hx,
+      hz: this.hz,
+      E: WALK_CONFIG.PORTRAIT.E,
+      aspect: this.stage.clientWidth / Math.max(1, this.stage.clientHeight),
+    })
+    this.buildSolidGrid()
+    this.portraitReady = true
+  }
+
+  buildSolidGrid() {
+    const CELL = 0.4
+    const tris = []
+    const bbox = []
+    const grid = new Map()
+    const glassSet = new Set(this.glassMeshes.map((g) => g.mesh))
+    const va = new THREE.Vector3()
+    const vb = new THREE.Vector3()
+    const vc = new THREE.Vector3()
+    const e1 = new THREE.Vector3()
+    const e2 = new THREE.Vector3()
+    const push = (a, b, c) => {
+      e1.subVectors(b, a)
+      e2.subVectors(c, a)
+      if (e1.cross(e2).length() < 1e-9) return
+      const start = tris.length
+      tris.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z)
+      let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity
+      for (const p of [a, b, c]) {
+        if (p.x < minX) minX = p.x
+        if (p.y < minY) minY = p.y
+        if (p.z < minZ) minZ = p.z
+        if (p.x > maxX) maxX = p.x
+        if (p.y > maxY) maxY = p.y
+        if (p.z > maxZ) maxZ = p.z
+      }
+      bbox.push(minX, minY, minZ, maxX, maxY, maxZ)
+      const ix0 = Math.floor(minX / CELL), ix1 = Math.floor(maxX / CELL)
+      const iy0 = Math.floor(minY / CELL), iy1 = Math.floor(maxY / CELL)
+      const iz0 = Math.floor(minZ / CELL), iz1 = Math.floor(maxZ / CELL)
+      for (let ix = ix0; ix <= ix1; ix++) {
+        for (let iy = iy0; iy <= iy1; iy++) {
+          for (let iz = iz0; iz <= iz1; iz++) {
+            const k = ix + ',' + iy + ',' + iz
+            let list = grid.get(k)
+            if (!list) { list = []; grid.set(k, list) }
+            list.push(start / 9)
+          }
+        }
+      }
+    }
+    for (const m of this.meshes) {
+      if (m === this.roofMesh || glassSet.has(m)) continue
+      const mat = m.material
+      if (!mat || mat.transparent || mat.alphaTest > 0) continue
+      const g = m.geometry
+      const pos = g.attributes.position
+      const idx = g.index
+      const mm = m.matrixWorld
+      if (!idx) {
+        for (let i = 0; i < pos.count; i += 3) {
+          va.fromBufferAttribute(pos, i).applyMatrix4(mm)
+          vb.fromBufferAttribute(pos, i + 1).applyMatrix4(mm)
+          vc.fromBufferAttribute(pos, i + 2).applyMatrix4(mm)
+          push(va, vb, vc)
+        }
+      } else {
+        for (let i = 0; i < idx.count; i += 3) {
+          va.fromBufferAttribute(pos, idx.getX(i)).applyMatrix4(mm)
+          vb.fromBufferAttribute(pos, idx.getX(i + 1)).applyMatrix4(mm)
+          vc.fromBufferAttribute(pos, idx.getX(i + 2)).applyMatrix4(mm)
+          push(va, vb, vc)
+        }
+      }
+    }
+    this.solidTris = new Float64Array(tris)
+    this.solidBBox = new Float64Array(bbox)
+    this.solidGrid = grid
+  }
+
+  isInsideSolid(x, y, z, r = 0.35) {
+    if (!this.solidGrid) return false
+    const tris = this.solidTris
+    const bbox = this.solidBBox
+    const CELL = this.solidGridC
+    const ix0 = Math.floor((x - r) / CELL), ix1 = Math.floor((x + r) / CELL)
+    const iy0 = Math.floor((y - r) / CELL), iy1 = Math.floor((y + r) / CELL)
+    const iz0 = Math.floor((z - r) / CELL), iz1 = Math.floor((z + r) / CELL)
+    for (let ix = ix0; ix <= ix1; ix++) {
+      for (let iy = iy0; iy <= iy1; iy++) {
+        for (let iz = iz0; iz <= iz1; iz++) {
+          const list = this.solidGrid.get(ix + ',' + iy + ',' + iz)
+          if (!list) continue
+          for (const t of list) {
+            const bb = t * 6
+            if (x + r < bbox[bb] || x - r > bbox[bb + 3] || y + r < bbox[bb + 1] || y - r > bbox[bb + 4] || z + r < bbox[bb + 2] || z - r > bbox[bb + 5]) continue
+            if (triDist2D(tris, t, x, z) < r) return true
+          }
+        }
+      }
+    }
+    return false
+  }
+
+  portraitPoseFor(p) {
+    this.ensurePortraitPose()
+    return getPortraitPose(p, this.portraitCtx)
+  }
+
   walkPose(p) {
     const u = (p - 0.66) / 0.24
     const W = WALK_CONFIG.WALK_EASE_FRAC
@@ -1623,7 +2029,7 @@ export class WalkthroughController {
     const along = pos.dot(this.outV)
     const near = Math.abs(along - this.hz) < WALK_CONFIG.GLASS_FADE_DIST
     const target = near ? WALK_CONFIG.GLASS_FADE_OPACITY : 1
-    const gAmt = this.glassPlanAmt(this.p)
+    const gAmt = this.isPortrait ? glassPlanAmtPortrait() : this.glassPlanAmt(this.p)
     let changed = false
     for (const g of this.glassMeshes) {
       const want = g.base * gAmt * target
@@ -1660,7 +2066,9 @@ export class WalkthroughController {
       this.qualitySamples = []
       this.qualityTimer = 0
       if (avg > 20) {
-        if (this.pixelRatio > 0.75 && this.qualityLevel < 2) {
+        if (this.isPortrait && this.antialias) {
+          this.recreateRenderer(false)
+        } else if (this.pixelRatio > 0.75 && this.qualityLevel < 2) {
           this.qualityLevel++
           this.pixelRatio = Math.max(0.75, this.pixelRatio - 0.25)
           this.renderer.setPixelRatio(this.pixelRatio)
@@ -1675,6 +2083,25 @@ export class WalkthroughController {
           }
         }
       }
+    }
+  }
+
+  recreateRenderer(antialias) {
+    try {
+      const old = this.renderer
+      this.antialias = antialias
+      this.renderer = new THREE.WebGLRenderer({ canvas: this.ui.canvas, antialias, alpha: this.isPortrait || this.fx >= 1, powerPreference: 'high-performance' })
+      this.renderer.setPixelRatio(this.pixelRatio)
+      this.renderer.setSize(this.stage.clientWidth, this.stage.clientHeight, false)
+      if (this.isPortrait) this.renderer.setClearAlpha(0)
+      this.renderer.outputColorSpace = THREE.SRGBColorSpace
+      this.renderer.toneMapping = THREE.ACESFilmicToneMapping
+      this.renderer.toneMappingExposure = this.isPortrait ? portraitExposure(this.p) : WALK_CONFIG.MOOD.exposureExt
+      this.renderer.render(this.scene, this.camera)
+      old.dispose()
+      if (this.debug) console.log('[walkthrough] renderer recreated antialias=', antialias)
+    } catch {
+      /* keep old renderer */
     }
   }
 
@@ -1708,7 +2135,7 @@ export class WalkthroughController {
         this.loadedBytes += value.length
         if (this.totalBytes) {
           loadBar.style.width = `${(this.loadedBytes / this.totalBytes) * 100}%`
-          loadText.textContent = `Loading ${WALK_CONFIG.SHOP_NAME}… ${(this.loadedBytes / 1048576).toFixed(1)} MB`
+          loadText.textContent = `Loading ${WALK_CONFIG.SHOP_NAME}â€¦ ${(this.loadedBytes / 1048576).toFixed(1)} MB`
         }
       }
       const bytes = new Uint8Array(this.loadedBytes)
@@ -2316,7 +2743,9 @@ export class WalkthroughController {
     }
 
     const opening = this.entryOpening
-    if (opening) {
+    if (this.isPortrait) {
+      this.markerAnchor = new THREE.Vector3(WALK_CONFIG.PORTRAIT.E, 0.4, this.hz + 0.15)
+    } else if (opening) {
       const glassMaxT = Math.max(...opening.meshes.map((mi) => {
         const mesh = this.meshes[mi]
         const b = new THREE.Box3().setFromObject(mesh, true)
@@ -2649,7 +3078,7 @@ export class WalkthroughController {
     if (this.pointers.size === 2) {
       const [a, b] = [...this.pointers.values()]
       const d = Math.hypot(a.x - b.x, a.y - b.y)
-      if (this.pinchDist > 0) {
+      if (this.pinchDist > 0 && !this.isPortrait) {
         this.fovTarget = clamp((this.fovTarget || 50) + (this.pinchDist - d) * 0.03, 30, 65)
       }
       this.pinchDist = d
@@ -2687,7 +3116,7 @@ export class WalkthroughController {
   }
 
   onWheel(e) {
-    if (e.ctrlKey) {
+    if (e.ctrlKey && !this.isPortrait) {
       e.preventDefault()
       this.fovTarget = clamp((this.fovTarget || 50) - e.deltaY * 0.02, 30, 65)
     }
@@ -2751,10 +3180,10 @@ export class WalkthroughController {
     const set = (key, val) => {
       if (f[key]) f[key].textContent = val
     }
-    set('model', this.modelReady ? 'loaded' : this.modelFailed ? 'failed' : 'loading…')
+    set('model', this.modelReady ? 'loaded' : this.modelFailed ? 'failed' : 'loadingâ€¦')
     set('mb', this.modelReady ? `${(this.loadedBytes / 1048576).toFixed(2)} MB` : `${(this.loadedBytes / 1048576).toFixed(2)} / ${(this.totalBytes / 1048576).toFixed(1)} MB`)
-    set('obox', this.originalBox ? this.fmtBox(this.originalBox) : '—')
-    set('cbox', this.box ? this.fmtBox(this.box) : '—')
+    set('obox', this.originalBox ? this.fmtBox(this.originalBox) : 'â€”')
+    set('cbox', this.box ? this.fmtBox(this.box) : 'â€”')
     set('entrance', `${this.entrance} (side ${this.sideV.x.toFixed(0)},${this.sideV.y.toFixed(0)},${this.sideV.z.toFixed(0)})`)
     set('door', `${this.doorX.toFixed(3)} (${this.doorIndex + 1}/${this.doorCandidates.length})`)
     set('p', this.p.toFixed(4))
@@ -2764,16 +3193,16 @@ export class WalkthroughController {
     set('inside', this.isInsideBox() ? 'yes' : 'no')
     set('fov', this.camera.fov.toFixed(1))
     set('shift', this.lensShift.toFixed(3))
-    set('px', `${this.renderer.domElement.width}×${this.renderer.domElement.height}`)
+    set('px', `${this.renderer.domElement.width}Ã—${this.renderer.domElement.height}`)
     set('renders', String(this.renderCount))
     set('fx', String(this.fx) + (this.disabledFx.size ? ' (-' + [...this.disabledFx].join(',') + ')' : ''))
     set('err', this.lastError || '')
-    set('pitch', `${this.pitchDeg().toFixed(1)}°`)
-    set('roof', this.roofReport ? `lift ${WALK_CONFIG.ROOF_LIFT} m` : '—')
+    set('pitch', `${this.pitchDeg().toFixed(1)}Â°`)
+    set('roof', this.roofReport ? `lift ${WALK_CONFIG.ROOF_LIFT} m` : 'â€”')
     set('cutY', this.cutYFor(this.p).toFixed(2))
     set('uplan', this.planUniform.value.toFixed(3))
-    set('nameop', this.ui.typeEl ? this.ui.typeEl.style.opacity : '—')
-    set('labop', this.labelEls.length && this.labelEls[0].wrap ? this.labelEls[0].wrap.style.opacity : '—')
+    set('nameop', this.ui.typeEl ? this.ui.typeEl.style.opacity : 'â€”')
+    set('labop', this.labelEls.length && this.labelEls[0].wrap ? this.labelEls[0].wrap.style.opacity : 'â€”')
   }
 
   pitchDeg() {
@@ -2794,9 +3223,11 @@ export class WalkthroughController {
   showError(message) {
     this.modelFailed = true
     this.lastError = message
-    this.ui.errorEl.textContent = message
-    this.ui.errorEl.style.display = 'block'
-    this.ui.loadWrap.style.display = 'none'
+    if (this.qa && this.ui.errorEl) {
+      this.ui.errorEl.textContent = message
+      this.ui.errorEl.style.display = 'block'
+    }
+    if (this.ui.loadWrap) this.ui.loadWrap.style.display = 'none'
     console.error('[walkthrough]', message)
   }
 
@@ -3078,15 +3509,163 @@ export class WalkthroughController {
         ctl.updateMood()
         ctl.updateEffects()
         ctl.updateCamera(0.016)
-        const pose = ctl.computePose(p)
-        ctl.camera.fov = pose.fov
-        ctl.fovTarget = pose.fov
-        ctl.camera.updateProjectionMatrix()
+        if (ctl.isPortrait) {
+          const pose = ctl.portraitPoseFor(p)
+          ctl.camera.fov = pose.fov
+          ctl.fovTarget = pose.fov
+          ctl.camera.updateProjectionMatrix()
+        } else {
+          const pose = ctl.computePose(p)
+          ctl.camera.fov = pose.fov
+          ctl.fovTarget = pose.fov
+          ctl.camera.updateProjectionMatrix()
+        }
         ctl.renderer.render(ctl.scene, ctl.camera)
         ctl.renderCount++
         ctl.lastCamKey = ctl.camKey()
         ctl.syncOverlays()
         ctl.syncDebug()
+      },
+      portraitStep: (p) => {
+        ctl.pRaw = p
+        ctl.p = p
+        ctl.phase = phaseNameFor(p)
+        ctl.inside = 0
+        ctl.planAmt = 0
+        ctl.updateMood()
+        ctl.updateEffects()
+        ctl.updateCamera(0.016)
+        if (ctl.isPortrait) {
+          const pose = ctl.portraitPoseFor(p)
+          ctl.camera.fov = pose.fov
+          ctl.fovTarget = pose.fov
+          ctl.camera.updateProjectionMatrix()
+        }
+        ctl.renderer.render(ctl.scene, ctl.camera)
+        ctl.renderCount++
+        ctl.lastCamKey = ctl.camKey()
+        ctl.syncOverlays()
+        ctl.syncDebug()
+      },
+      debugB5: (p) => {
+        ctl.ensurePortraitPose()
+        const pose = ctl.portraitPoseFor(p)
+        const cam = ctl.camera
+        const out = { pose, camPos: cam.position.toArray(), camQ: cam.quaternion.toArray(), camFov: cam.fov, lensShift: ctl.lensShift, lookYaw: ctl.look.yaw, lookPitch: ctl.look.pitch, baseQ: ctl.baseQuat.toArray(), p: ctl.p }
+        const corners = ctl.portraitCtx.cornersFull
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9
+        for (const c of corners) {
+          const v = c.clone().project(cam)
+          if (v.z > 1) continue
+          if (v.x < x0) x0 = v.x
+          if (v.x > x1) x1 = v.x
+          if (v.y < y0) y0 = v.y
+          if (v.y > y1) y1 = v.y
+        }
+        out.measured = { widthPct: ((x1 - x0) / 2) * 100, leftPct: ((x0 + 1) / 2) * 100, rightPct: ((x1 + 1) / 2) * 100 }
+        return out
+      },
+      collisionCheck: (p) => {
+        ctl.ensurePortraitPose()
+        const bad = []
+        const step = 0.002
+        for (let q = 0.6; q <= 0.999; q += step) {
+          const pose = ctl.portraitPoseFor(q)
+          if (ctl.isInsideSolid(pose.pos[0], pose.pos[1], pose.pos[2], 0.35)) bad.push(q)
+        }
+        return { bad, count: bad.length }
+      },
+      portraitMetrics: (p) => {
+        api.portraitStep(p)
+        const cam = ctl.camera
+        const corners = ctl.portraitCtx ? ctl.portraitCtx.cornersFull : null
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9
+        if (corners) {
+          for (const c of corners) {
+            const v = c.clone().project(cam)
+            if (v.z > 1) continue
+            if (v.x < x0) x0 = v.x
+            if (v.x > x1) x1 = v.x
+            if (v.y < y0) y0 = v.y
+            if (v.y > y1) y1 = v.y
+          }
+        }
+        return {
+          p: Number(p.toFixed(4)),
+          widthPct: Number((((x1 - x0) / 2) * 100).toFixed(1)),
+          leftPct: Number((((x0 + 1) / 2) * 100).toFixed(1)),
+          rightPct: Number((((x1 + 1) / 2) * 100).toFixed(1)),
+          centrePct: Number((((y1 + y0) / 2) * 100).toFixed(1)),
+          heightPct: Number((((y1 - y0) / 2) * 100).toFixed(1)),
+          fov: Number(cam.fov.toFixed(2)),
+          lensShift: Number(ctl.lensShift.toFixed(4)),
+        }
+      },
+      frameProbe: (p) => {
+        api.portraitStep(p)
+        const gl = ctl.renderer.getContext()
+        const w = ctl.renderer.domElement.width
+        const h = ctl.renderer.domElement.height
+        const buf = new Uint8Array(w * h * 4)
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf)
+        let sum = 0
+        let n = 0
+        let maxBucket = 0
+        const buckets = new Map()
+        for (let y = 0; y < h; y += 8) {
+          for (let x = 0; x < w; x += 8) {
+            const i = (y * w + x) * 4
+            const r = buf[i]
+            const g = buf[i + 1]
+            const b = buf[i + 2]
+            sum += 0.2126 * r + 0.7152 * g + 0.0722 * b
+            n++
+            const key = `${r >> 4},${g >> 4},${b >> 4}`
+            buckets.set(key, (buckets.get(key) || 0) + 1)
+          }
+        }
+        for (const v of buckets.values()) if (v > maxBucket) maxBucket = v
+        return {
+          avgLuma: Number((sum / Math.max(1, n)).toFixed(1)),
+          flat40: Number(((maxBucket / Math.max(1, n)) * 100).toFixed(1)),
+        }
+      },
+      textTest: (fromP, toP, stepP) => {
+        const seen = []
+        for (let p = fromP; p <= toP + 1e-9; p += stepP) {
+          api.portraitStep(p)
+          const els = [...document.querySelectorAll('.wt-stage *')].filter((el) => {
+            if (el.closest('.wt-skip')) return false
+            if (!el.getClientRects().length) return false
+            let node = el
+            let op = 1
+            while (node && node !== document.body) {
+              const cs = getComputedStyle(node)
+              if (cs.display === 'none' || cs.visibility === 'hidden') return false
+              op *= parseFloat(cs.opacity)
+              node = node.parentElement
+            }
+            if (!(op > 0.01)) return false
+            const txt = (el.childNodes.length === 1 ? el.textContent : '') || ''
+            if (!txt.trim()) return false
+            return el.querySelectorAll('*').length === 0
+          })
+          const bad = els.filter((el) => {
+            const txt = el.textContent.trim()
+            if (el.closest('.wt-type')) return p >= 0.09
+            return true
+          })
+          if (bad.length) seen.push({ p: Number(p.toFixed(2)), text: bad.map((e) => e.textContent.trim()).filter(Boolean) })
+        }
+        let sprites = 0
+        let css2d = 0
+        if (ctl.scene) {
+          ctl.scene.traverse((o) => {
+            if (o.isSprite) sprites++
+            if (o.isCSS2DObject || o.type === 'CSS2DObject') css2d++
+          })
+        }
+        return { seen, sprites, css2d }
       },
       stepMeasure: (p) => {
         api.step(p)
@@ -3201,6 +3780,57 @@ export class WalkthroughController {
         report: ctl.labelReport,
       }),
       labelReport: () => ctl.labelReportAt(0.34),
+      snapshot: () => {
+        const cam = ctl.camera
+        const cutY = ctl.isPortrait ? cutYForPortrait(ctl.p, ctl.H) : ctl.cutYFor(ctl.p)
+        const rs = ctl.isPortrait ? roofStatePortrait(ctl.p) : ctl.roofState(ctl.p)
+        const glassAmt = ctl.isPortrait ? glassPlanAmtPortrait() : ctl.glassPlanAmt(ctl.p)
+        const planAmt = ctl.isPortrait ? portraitPlanAmt(ctl.p) : ctl.planAmt
+        return {
+          p: Number(ctl.p.toFixed(4)),
+          cam: { x: Number(cam.position.x.toFixed(4)), y: Number(cam.position.y.toFixed(4)), z: Number(cam.position.z.toFixed(4)) },
+          fov: Number(cam.fov.toFixed(2)),
+          lensShift: Number(ctl.lensShift.toFixed(4)),
+          cutY: Number(cutY.toFixed(4)),
+          roofLiftT: Number(rs.liftT.toFixed(4)),
+          roofOpacity: Number(rs.opacity.toFixed(4)),
+          glassAmt: Number(glassAmt.toFixed(4)),
+          planAmt: Number(planAmt.toFixed(4)),
+          inside: Number(ctl.inside.toFixed(4)),
+          portrait: ctl.isPortrait,
+        }
+      },
+      luma: () => {
+        if (!ctl.renderer) return null
+        const gl = ctl.renderer.getContext()
+        const w = ctl.renderer.domElement.width
+        const h = ctl.renderer.domElement.height
+        const buf = new Uint8Array(w * h * 4)
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf)
+        let sum = 0
+        let n = 0
+        let flat = 0
+        const flatCount = 0
+        const buckets = new Map()
+        for (let y = 0; y < h; y += 8) {
+          for (let x = 0; x < w; x += 8) {
+            const i = (y * w + x) * 4
+            const r = buf[i]
+            const g = buf[i + 1]
+            const b = buf[i + 2]
+            const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b
+            sum += luma
+            n++
+            const key = `${r >> 4},${g >> 4},${b >> 4}`
+            buckets.set(key, (buckets.get(key) || 0) + 1)
+          }
+        }
+        let maxBucket = 0
+        for (const v of buckets.values()) if (v > maxBucket) maxBucket = v
+        void flatCount
+        flat = (maxBucket / Math.max(1, n)) * 100
+        return { avgLuma: Number((sum / Math.max(1, n)).toFixed(1)), flat40: Number(flat.toFixed(1)) }
+      },
       probe: (p) => ctl.probeOpeningPixels(p),
       planRects: () => {
         const out = []

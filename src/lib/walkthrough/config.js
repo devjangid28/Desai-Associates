@@ -1,3 +1,5 @@
+export const INSIDE_DIAG_FOV = 120
+
 export const WALK_CONFIG = {
   ENTRANCE: '+z',
   MODEL_URL: '/assets/shop-small.glb',
@@ -112,7 +114,45 @@ export const WALK_CONFIG = {
     insideYaw: 40,
     insidePitch: 20,
     releaseTau: 0.45,
+    portraitOutsideYaw: 12,
+    portraitInsideYaw: 15,
+    portraitInsidePitch: 8,
   },
+
+  PORTRAIT: {
+    PIN_HEIGHT_VH: 900,
+    E: 1.15,
+    FACADE_OUTER_Z: 4.88,
+    FACADE_INNER_Z: 3.93,
+    GATE_Z: 9.38,
+    AISLE_X: 0.43,
+    FOV_OUT: 38,
+    FOV_GATE: 60,
+    FOV_INSIDE: 60,
+    EXPOSURE_PLAN: 0.95,
+    EXPOSURE_GATE: 0.8,
+    EXPOSURE_DIP: 0.72,
+    EXPOSURE_INSIDE: 0.95,
+    SHOW_CAPTIONS: false,
+    START_BG: '#05070b',
+    GLOW_BG: '#0a0f18',
+  },
+
+  PORTRAIT_LABELS: [
+    { id: 'service', text: 'SERVICE DESK', priority: 1, meshIndex: -1, x: -0.57, z: 2.34, lookY: 1.2 },
+    { id: 'billing', text: 'BILLING COUNTER', priority: 2, meshIndex: -1, x: -1.2, z: -3.1, lookY: 1.05 },
+    { id: 'components', text: 'COMPONENTS WALL', priority: 3, meshIndex: -1, x: -0.57, z: 0.05, lookY: 1.2 },
+    { id: 'display', text: 'DISPLAY UNIT', priority: 4, meshIndex: -1, x: -2.05, z: 1.63, lookY: 1.05 },
+    { id: 'seating', text: 'SEATING AREA', priority: 5, meshIndex: -1, x: -0.45, z: -1.54, lookY: 1.1 },
+  ],
+
+  PORTRAIT_STOPS: [
+    { id: 'reveal', from: 0.5, to: 0.54, station: [1.15, 2.93], proxy: [0.43, -1.0], lookY: 1.3 },
+    { id: 'service', from: 0.54, to: 0.62, station: [1.13, 2.8], proxy: [-0.57, 2.34], lookY: 1.2, label: '01 / 04  SERVICE AND CONSULTATION' },
+    { id: 'display', from: 0.62, to: 0.7, station: [-0.17, 3.1], proxy: [-2.05, 1.63], lookY: 1.05, label: '02 / 04  DISPLAY UNIT' },
+    { id: 'components', from: 0.7, to: 0.78, station: [0.78, 2.4], proxy: [0.23, 0.05], lookY: 1.2, label: '03 / 04  COMPONENTS WALL' },
+    { id: 'billing', from: 0.78, to: 0.93, station: [0.7, -2.1], proxy: [-0.9, -3.1], lookY: 1.05, label: '04 / 04  BILLING COUNTER' },
+  ],
 
   MOOD: {
     hemiSkyExt: 0xeef3ff,

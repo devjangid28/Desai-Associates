@@ -500,6 +500,92 @@
   color: rgba(243, 239, 232, 0.45) !important;
 }
 
+.wt-stage.portrait {
+  background: radial-gradient(ellipse 62% 44% at 50% 57%, #0a0f18 0%, #06080d 55%, #04060a 100%);
+}
+.wt-stage.portrait .wt-type {
+  z-index: 1;
+  visibility: visible;
+}
+.wt-stage.portrait .wt-canvas {
+  z-index: 2;
+}
+.wt-stage.portrait .wt-poster {
+  z-index: 3;
+}
+
+.wt-poster {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  z-index: 2;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+.wt-poster.is-portrait {
+  display: block;
+  background-image: url("/assets/walkthrough-portrait-poster.webp");
+}
+.wt-poster.fade-out {
+  opacity: 0;
+}
+
+.wt-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  flex-flow: column;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+}
+.wt-scroll-cue.is-portrait {
+  display: flex;
+}
+.wt-cue-line {
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(to bottom, #c9a86a, rgba(201, 168, 106, 0));
+}
+.wt-cue-text {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(243, 239, 232, 0.6);
+}
+
+.wt-route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  overflow: visible;
+}
+.wt-route.is-portrait {
+  display: block;
+}
+.wt-route-path {
+  fill: none;
+  stroke: #c9a86a;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 4 6;
+}
+
 @media (max-width: 991px) {
   .wt-skip {
     top: var(--u16);

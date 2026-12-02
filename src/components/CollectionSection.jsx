@@ -23,7 +23,7 @@ function PlateImage({ image, alt = '', eager = false }) {
         width="1200"
         height="1500"
         loading={eager ? 'eager' : 'lazy'}
-        fetchPriority={eager ? 'high' : 'auto'}
+        fetchpriority={eager ? 'high' : 'auto'}
         decoding="async"
       />
     </picture>

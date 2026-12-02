@@ -30,7 +30,7 @@ function Photo({ name, alt, sizes, responsive = true }) {
         }
         sizes={sizes}
       />
-      <img className="" sizes={sizes} alt={alt} loading="lazy" fetchPriority="auto" decoding="async" src={`${ASSET}/${name}.jpg`} />
+      <img className="" sizes={sizes} alt={alt} loading="lazy" fetchpriority="auto" decoding="async" src={`${ASSET}/${name}.jpg`} />
     </picture>
   )
 }

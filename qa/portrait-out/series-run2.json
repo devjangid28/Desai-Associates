@@ -1,0 +1,492 @@
+[
+ {
+  "p": 0.36,
+  "snap": {
+   "p": 0.3596,
+   "cam": {
+    "x": -6.769,
+    "y": 20.7197,
+    "z": 36.5257
+   },
+   "fov": 38,
+   "lensShift": -0.0215,
+   "cutY": 2.8448,
+   "roofLiftT": 0.1091,
+   "roofOpacity": 0.8909,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.36,
+   "widthPct": 77,
+   "leftPct": 14.8,
+   "rightPct": 91.8,
+   "centrePct": -5.6,
+   "heightPct": 26.7,
+   "fov": 38,
+   "lensShift": -0.0218
+  },
+  "probe": {
+   "avgLuma": 29.7,
+   "flat40": 83.8
+  },
+  "png": "p2-0360.png"
+ },
+ {
+  "p": 0.42,
+  "snap": {
+   "p": 0.4196,
+   "cam": {
+    "x": -8.2172,
+    "y": 17.2681,
+    "z": 38.2249
+   },
+   "fov": 38,
+   "lensShift": -0.0308,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.42,
+   "widthPct": 78.9,
+   "leftPct": -7.7,
+   "rightPct": 71.2,
+   "centrePct": 3.1,
+   "heightPct": 24.7,
+   "fov": 38,
+   "lensShift": -0.0308
+  },
+  "probe": {
+   "avgLuma": 24,
+   "flat40": 86.7
+  },
+  "png": "p2-0420.png"
+ },
+ {
+  "p": 0.46,
+  "snap": {
+   "p": 0.4597,
+   "cam": {
+    "x": -7.5252,
+    "y": 16.1034,
+    "z": 35.6625
+   },
+   "fov": 39.46,
+   "lensShift": 0,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.46,
+   "widthPct": 80.8,
+   "leftPct": 9.6,
+   "rightPct": 90.4,
+   "centrePct": 9.4,
+   "heightPct": 25.2,
+   "fov": 39.68,
+   "lensShift": 0
+  },
+  "probe": {
+   "avgLuma": 26.5,
+   "flat40": 85.2
+  },
+  "png": "p2-0460.png"
+ },
+ {
+  "p": 0.5,
+  "snap": {
+   "p": 0.4998,
+   "cam": {
+    "x": -0.8523,
+    "y": 4.8706,
+    "z": 15.4462
+   },
+   "fov": 54.91,
+   "lensShift": 0,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.5,
+   "widthPct": 165,
+   "leftPct": -32.5,
+   "rightPct": 132.5,
+   "centrePct": 4.6,
+   "heightPct": 35.5,
+   "fov": 55.38,
+   "lensShift": 0
+  },
+  "probe": {
+   "avgLuma": 51.4,
+   "flat40": 67.3
+  },
+  "png": "p2-0500.png"
+ },
+ {
+  "p": 0.54,
+  "snap": {
+   "p": 0.5396,
+   "cam": {
+    "x": 1.15,
+    "y": 1.45,
+    "z": 5.6208
+   },
+   "fov": 59.95,
+   "lensShift": 0,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0.1867,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.54,
+   "widthPct": 2516.9,
+   "leftPct": -1553.8,
+   "rightPct": 963.1,
+   "centrePct": 53.1,
+   "heightPct": 347,
+   "fov": 60,
+   "lensShift": 0
+  },
+  "probe": {
+   "avgLuma": 99.9,
+   "flat40": 15.7
+  },
+  "png": "p2-0540.png"
+ },
+ {
+  "p": 0.58,
+  "snap": {
+   "p": 0.5797,
+   "cam": {
+    "x": 1.15,
+    "y": 1.45,
+    "z": 3.35
+   },
+   "fov": 113.14,
+   "lensShift": 0,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0.5639,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.58,
+   "widthPct": 385.4,
+   "leftPct": -36.2,
+   "rightPct": 349.2,
+   "centrePct": 5.8,
+   "heightPct": 44.2,
+   "fov": 114.45,
+   "lensShift": 0
+  },
+  "probe": {
+   "avgLuma": 98.4,
+   "flat40": 30.9
+  },
+  "png": "p2-0580.png"
+ },
+ {
+  "p": 0.62,
+  "snap": {
+   "p": 0.6196,
+   "cam": {
+    "x": -0.3384,
+    "y": 1.45,
+    "z": 2.5712
+   },
+   "fov": 115.08,
+   "lensShift": 0,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0.6,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.62,
+   "widthPct": 154,
+   "leftPct": -40.8,
+   "rightPct": 113.2,
+   "centrePct": 5,
+   "heightPct": 32.8,
+   "fov": 115.09,
+   "lensShift": 0
+  },
+  "probe": {
+   "avgLuma": 97.2,
+   "flat40": 32.1
+  },
+  "png": "p2-0620.png"
+ },
+ {
+  "p": 0.68,
+  "snap": {
+   "p": 0.6797,
+   "cam": {
+    "x": -2.37,
+    "y": 1.45,
+    "z": 1.4877
+   },
+   "fov": 115.09,
+   "lensShift": 0,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0.6,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.68,
+   "widthPct": 84.1,
+   "leftPct": 10.4,
+   "rightPct": 94.5,
+   "centrePct": 4.4,
+   "heightPct": 15.8,
+   "fov": 115.09,
+   "lensShift": 0
+  },
+  "probe": {
+   "avgLuma": 95.7,
+   "flat40": 25.5
+  },
+  "png": "p2-0680.png"
+ },
+ {
+  "p": 0.74,
+  "snap": {
+   "p": 0.7397,
+   "cam": {
+    "x": -1.7542,
+    "y": 1.45,
+    "z": -1.0263
+   },
+   "fov": 115.09,
+   "lensShift": 0,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0.6,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.74,
+   "widthPct": 113.3,
+   "leftPct": -9.5,
+   "rightPct": 103.8,
+   "centrePct": 4.4,
+   "heightPct": 16.8,
+   "fov": 115.09,
+   "lensShift": 0
+  },
+  "probe": {
+   "avgLuma": 95.6,
+   "flat40": 13.5
+  },
+  "png": "p2-0740.png"
+ },
+ {
+  "p": 0.8,
+  "snap": {
+   "p": 0.7997,
+   "cam": {
+    "x": 0.5661,
+    "y": 1.45,
+    "z": -0.5803
+   },
+   "fov": 115.09,
+   "lensShift": 0,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0.6,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.8,
+   "widthPct": 107.4,
+   "leftPct": -2.6,
+   "rightPct": 104.8,
+   "centrePct": 4.4,
+   "heightPct": 17.4,
+   "fov": 115.09,
+   "lensShift": 0
+  },
+  "probe": {
+   "avgLuma": 109.6,
+   "flat40": 15.6
+  },
+  "png": "p2-0800.png"
+ },
+ {
+  "p": 0.86,
+  "snap": {
+   "p": 0.8596,
+   "cam": {
+    "x": 1.15,
+    "y": 1.45,
+    "z": 2.641
+   },
+   "fov": 115.09,
+   "lensShift": 0,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0.6,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.86,
+   "widthPct": 1.7,
+   "leftPct": 19,
+   "rightPct": 20.8,
+   "centrePct": 4.7,
+   "heightPct": 26.3,
+   "fov": 115.09,
+   "lensShift": 0
+  },
+  "probe": {
+   "avgLuma": 86.5,
+   "flat40": 26.2
+  },
+  "png": "p2-0860.png"
+ },
+ {
+  "p": 0.91,
+  "snap": {
+   "p": 0.9097,
+   "cam": {
+    "x": 1.15,
+    "y": 1.45,
+    "z": 3.9849
+   },
+   "fov": 115.09,
+   "lensShift": 0,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0.6,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.91,
+   "widthPct": 742,
+   "leftPct": -219.2,
+   "rightPct": 522.8,
+   "centrePct": 14.3,
+   "heightPct": 104.6,
+   "fov": 115.09,
+   "lensShift": 0
+  },
+  "probe": {
+   "avgLuma": 24.5,
+   "flat40": 71.7
+  },
+  "png": "p2-0910.png"
+ },
+ {
+  "p": 0.95,
+  "snap": {
+   "p": 0.9496,
+   "cam": {
+    "x": 1.15,
+    "y": 1.45,
+    "z": 5.9793
+   },
+   "fov": 115.09,
+   "lensShift": 0,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0.6,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.95,
+   "widthPct": -100000000000,
+   "leftPct": 50000000050,
+   "rightPct": -49999999950,
+   "centrePct": 0,
+   "heightPct": -100000000000,
+   "fov": 115.09,
+   "lensShift": 0
+  },
+  "probe": {
+   "avgLuma": 0,
+   "flat40": 100
+  },
+  "png": "p2-0950.png"
+ },
+ {
+  "p": 0.99,
+  "snap": {
+   "p": 0.9895,
+   "cam": {
+    "x": 1.15,
+    "y": 1.45,
+    "z": 7.0301
+   },
+   "fov": 115.09,
+   "lensShift": 0,
+   "cutY": 2.8448,
+   "roofLiftT": 0,
+   "roofOpacity": 1,
+   "glassAmt": 1,
+   "planAmt": 0,
+   "inside": 0.6,
+   "portrait": true
+  },
+  "m": {
+   "p": 0.99,
+   "widthPct": -100000000000,
+   "leftPct": 50000000050,
+   "rightPct": -49999999950,
+   "centrePct": 0,
+   "heightPct": -100000000000,
+   "fov": 115.09,
+   "lensShift": 0
+  },
+  "probe": {
+   "avgLuma": 0,
+   "flat40": 100
+  },
+  "png": "p2-0990.png"
+ }
+]

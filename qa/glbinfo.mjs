@@ -1,0 +1,13 @@
+﻿import { readFileSync } from 'node:fs'
+const b = readFileSync('public/assets/shop-small.glb')
+const len = b.readUInt32LE(12)
+const gltf = JSON.parse(b.toString('utf8', 20, 20 + len))
+console.log('meshes', gltf.meshes.length, 'nodes', gltf.nodes.length, 'materials', (gltf.materials||[]).length)
+for (let i=0;i<4;i++) console.log('mesh', i, JSON.stringify(gltf.meshes[i]).slice(0,300))
+console.log('node0', JSON.stringify(gltf.nodes[0]))
+console.log('node1', JSON.stringify(gltf.nodes[1]))
+console.log('node-samples')
+for (const i of [0,9,13,21,31,40,46,60,63,69,72]) console.log(i, JSON.stringify(gltf.nodes[i]))
+console.log('materials')
+for (const [i,m] of (gltf.materials||[]).entries()) console.log(i, m.name)
+console.log('accessor0', JSON.stringify(gltf.accessors[0]).slice(0,400))
