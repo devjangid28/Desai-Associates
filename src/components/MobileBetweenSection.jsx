@@ -67,7 +67,8 @@ export default function MobileBetweenSection() {
         const up = flip.querySelector('.mbs-flip__media--up')
         const baseImg = flip.querySelector('.mbs-flip__media--down img')
         const dir = flip.classList.contains('mbs-flip--rightLeft') ? 'rl' : 'lr'
-        up.style.setProperty('--clipPath', dir === 'rl' ? '0% 0% 0% 83%' : '0% 84% 0% 0%')
+        up.style.setProperty('--clipPath', dir === 'rl' ? '0% 0% 0% 100%' : '0% 100% 0% 0%')
+        up.style.visibility = 'hidden'
         gsap.set(baseImg, { scale: 1 })
       }
 
@@ -79,6 +80,7 @@ export default function MobileBetweenSection() {
             const up = flip.querySelector('.mbs-flip__media--up')
             const baseImg = flip.querySelector('.mbs-flip__media--down img')
             up.style.removeProperty('--clipPath')
+            up.style.visibility = ''
             gsap.set(baseImg, { clearProps: 'transform' })
           })
         }
@@ -121,10 +123,10 @@ export default function MobileBetweenSection() {
         const baseImg = flip.querySelector('.mbs-flip__media--down img')
         const tl = gsap.timeline({ paused: true })
         if (dir === 'lr') {
-          tl.to(up, { '--clipPath': '0% 84% 0% 0%', duration: 1.7, ease: 'power2.out' }, 0)
+          tl.to(up, { '--clipPath': '0% 100% 0% 0%', duration: 1.7, ease: 'power2.out' }, 0)
             .from(baseImg, { scale: 1.2, duration: 2.2, ease: 'power2.out' }, 0)
         } else {
-          tl.to(up, { '--clipPath': '0% 0% 0% 83%', duration: 1.7, ease: 'power2.out' }, 0)
+          tl.to(up, { '--clipPath': '0% 0% 0% 100%', duration: 1.7, ease: 'power2.out' }, 0)
             .from(baseImg, { scale: 1.2, duration: 2.2, ease: 'power2.out' }, 0)
         }
         const onToggle = (self) => {
@@ -132,6 +134,9 @@ export default function MobileBetweenSection() {
           baseImg.style.willChange = active ? 'transform' : ''
           up.style.willChange = active ? 'clip-path' : ''
           flip.classList.toggle('is-active', active)
+        }
+        const onUpdate = (self) => {
+          up.style.visibility = self.progress >= 0.99999 ? 'hidden' : ''
         }
         const st = ScrollTrigger.create({
           animation: tl,
@@ -141,11 +146,13 @@ export default function MobileBetweenSection() {
           scrub: 0.35,
           invalidateOnRefresh: true,
           onToggle,
+          onUpdate,
         })
         return () => {
           st.kill()
           tl.kill()
           up.style.removeProperty('--clipPath')
+          up.style.visibility = ''
           gsap.set(baseImg, { clearProps: 'transform' })
           baseImg.style.willChange = ''
           up.style.willChange = ''

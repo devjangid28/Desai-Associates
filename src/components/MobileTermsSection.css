@@ -1,0 +1,140 @@
+/* ------------------------------------------------------------------
+   Mobile-only "terms" section (max-width 767px), copied from the live
+   reference .mod-scroll__terms on https://normalisboring.es/ measured
+   at 386px via CDP (ground truth):
+     bg #C7D7E9, padding 17.095vw top/bottom (66px), gap 11.752vw
+     title 12.82vw (49.5px), line-height 0.85 (42px), width 90vw
+     number 3.205vw (12.4px), lh 4.061vw, aligned top-left of title
+     paragraph 3.205vw (12.4px), lh 4.061vw, left 7.46vw, width 85vw
+     fonts: Editorialnew-Ultralight / Juana-Regular / Izmir-Regular
+     (downloaded locally) - one paragraph per term
+     hyphens: auto + lang (added soft hyphens for the English long
+     words so the reference's two-line break reproduces reliably)
+     static blend effect (mix-blend-mode: difference + invert(100%)
+     + black) - no scroll animation, follow__mouse hidden on phones.
+   ------------------------------------------------------------------ */
+
+@font-face {
+  font-family: 'Editorialnew-Ultralight';
+  src: url('/trm/fonts/editorialnew-ultralight.woff2') format('woff2');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Juana-Regular';
+  src: url('/trm/fonts/juana-regular.woff2') format('woff2');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Izmir-Regular';
+  src: url('/trm/fonts/izmir-regular.woff2') format('woff2');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+.trm-section {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* old horizontal-scroll terms block must not render on mobile (the
+     trm- section below is the one visible set) */
+  .mod-scroll__terms {
+    display: none !important;
+  }
+
+  .trm-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    background: #c7d7e9;
+    padding: 17.095vw 0; /* ref 65.98px @386 */
+    gap: 11.752vw; /* ref 45.36px @386 */
+  }
+
+  .trm-term {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 3.187vw 3.21vw 0; /* ref 12.3px top / 12.4px left @386 */
+  }
+
+  .trm-wrap-title {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.4vw; /* approx. 5.4px @386: number right edge -> title left */
+    position: relative;
+    width: 100%;
+    order: 1;
+  }
+
+  .trm-num {
+    font-family: 'Editorialnew-Ultralight', sans-serif;
+    font-weight: 100;
+    font-size: 3.205vw; /* ref 12.37px @386 */
+    line-height: 4.061vw; /* ref 15.67px @386 */
+  }
+
+  .trm-title {
+    position: relative;
+    mix-blend-mode: difference;
+    z-index: 20;
+    width: 90vw;
+    font-size: 12.82vw; /* ref 49.49px @386 */
+    line-height: 0.85; /* ref lh-less2 = 42.06px */
+    text-transform: uppercase;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    overflow-wrap: break-word;
+  }
+
+  .trm-title--edit {
+    font-family: 'Editorialnew-Ultralight', sans-serif;
+    font-weight: 100;
+  }
+
+  .trm-title--regular {
+    font-family: 'Juana-Regular', sans-serif;
+    font-weight: 100;
+  }
+
+  .trm-title--izmir {
+    font-family: 'Izmir-Regular', sans-serif;
+    font-weight: 100;
+  }
+
+  .trm-filter {
+    filter: invert(100%);
+  }
+
+  .trm-color {
+    color: black;
+  }
+
+  .trm-text {
+    position: relative;
+    order: 2;
+    margin-top: 4.71vw; /* ref ~18.2px @386 (gap below title) */
+    margin-left: 4.25vw; /* ref 16.4px @386 (28.8px incl. term padding) */
+    width: 85vw; /* ref 328.3px @386 */
+    font-family: 'Izmir-Regular', sans-serif;
+    font-weight: 100;
+    font-size: 3.205vw; /* ref 12.37px @386 */
+    line-height: 4.061vw; /* ref 15.67px @386 */
+    color: #111;
+  }
+
+  /* reference: .follow__mouse is display:none under 950px */
+  .trm-follow {
+    display: none;
+  }
+}

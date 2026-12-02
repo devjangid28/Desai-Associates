@@ -8,6 +8,7 @@ import AboutSection from './components/AboutSection.jsx'
 import MissionSection from './components/MissionSection.jsx'
 import WalkthroughSection from './components/WalkthroughSection.jsx'
 import MobileBetweenSection from './components/MobileBetweenSection.jsx'
+import MobileTermsSection from './components/MobileTermsSection.jsx'
 import ScrollSection from './components/ScrollSection.jsx'
 import InteriorsSection from './components/InteriorsSection.jsx'
 import CollectionSection from './components/CollectionSection.jsx'
@@ -144,6 +145,7 @@ export default function App() {
         <MissionSection />
         <WalkthroughSection />
         <MobileBetweenSection />
+        <MobileTermsSection />
         <section id="next-section" className="next-section" aria-label="Next section" />
         {!noSection && (
           <SectionBoundary>
