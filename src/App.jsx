@@ -7,6 +7,7 @@ import HeroVideo from './components/HeroVideo.jsx'
 import AboutSection from './components/AboutSection.jsx'
 import MissionSection from './components/MissionSection.jsx'
 import WalkthroughSection from './components/WalkthroughSection.jsx'
+import MobileBetweenSection from './components/MobileBetweenSection.jsx'
 import ScrollSection from './components/ScrollSection.jsx'
 import InteriorsSection from './components/InteriorsSection.jsx'
 import CollectionSection from './components/CollectionSection.jsx'
@@ -142,6 +143,7 @@ export default function App() {
         <AboutSection />
         <MissionSection />
         <WalkthroughSection />
+        <MobileBetweenSection />
         <section id="next-section" className="next-section" aria-label="Next section" />
         {!noSection && (
           <SectionBoundary>
