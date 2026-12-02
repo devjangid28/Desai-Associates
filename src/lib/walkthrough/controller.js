@@ -255,6 +255,11 @@ export class WalkthroughController {
     this._onResize = () => {
       this._resizePending = true
       this.measureContainer()
+      if (this.modelReady && this.isPortrait) {
+        this.portraitReady = false
+        this.portraitCtx = null
+        this.ensurePortraitPose()
+      }
       if (this.modelReady && !this.isPortrait && this.pose.plan) {
         this.fitPlanCamera()
         this.pose.plan.pos.copy(this.outV).multiplyScalar(this.planDist).addScaledVector(UP, this.planHeight)
@@ -863,7 +868,6 @@ export class WalkthroughController {
         const fxScale = insideAmt
         for (const l of this.warmLights) {
           l.material.opacity = l.base * fxScale
-          l.mesh.visible = fxScale > 0.01
         }
       }
       return changed
@@ -941,7 +945,6 @@ export class WalkthroughController {
       if (this.stage) this.stage.classList.toggle('portrait', portrait)
       if (this.ui.posterEl) this.ui.posterEl.classList.toggle('is-portrait', portrait)
       if (this.ui.cueEl) this.ui.cueEl.classList.toggle('is-portrait', portrait)
-      if (this.ui.routeEl) this.ui.routeEl.classList.toggle('is-portrait', portrait)
     }
     if (portrait && !this.portraitPinHeightSet) {
       this.pinEl.style.height = `${WALK_CONFIG.PORTRAIT.PIN_HEIGHT_VH}vh`
@@ -1099,15 +1102,6 @@ export class WalkthroughController {
         const mat = this.roofMesh.material
         if (Math.abs(rs.opacity - mat.opacity) > 0.004) {
           mat.opacity = rs.opacity
-          mat.transparent = true
-          if (rs.opacity > 0.999) {
-            mat.depthWrite = true
-            this.roofMesh.renderOrder = 0
-          } else {
-            mat.depthWrite = false
-            this.roofMesh.renderOrder = 20
-          }
-          this.roofGroup.visible = rs.opacity >= 0.01
         }
         const lift = rs.liftT
         const tilt = WALK_CONFIG.ROOF_TILT_MAX_DEG * DEG * lift
@@ -1130,7 +1124,6 @@ export class WalkthroughController {
       for (const g of this.glassMeshes) {
         const target = g.base * gAmt
         if (Math.abs(g.mat.opacity - target) > 0.005) g.mat.opacity = target
-        g.mesh.visible = gAmt > 0.01 || cutY >= 1.0
       }
 
       this.updateDomLayers(p)
@@ -1324,13 +1317,19 @@ export class WalkthroughController {
       this._hintTimer = setTimeout(() => hint.classList.remove('is-visible'), WALK_CONFIG.HINT_KEEP_MS)
     }
 
-    const rel = this.ui.releaseEl
-    if (rel) {
-      const opRel = p > 0.96 ? smootherstep((p - 0.96) / 0.04) : 0
-      const cur = Number(rel.dataset.op || 0)
-      if (Math.abs(cur - opRel) > 0.01) {
-        rel.dataset.op = String(opRel)
-        rel.style.opacity = String(opRel)
+    if (this.isPortrait) {
+      const opCanvas = p >= 0.985 ? 0 : p > 0.955 ? 1 - smootherstep((p - 0.955) / 0.03) : 1
+      const cv = this.ui.canvas
+      if (cv && Math.abs(Number(cv.style.opacity || '1') - opCanvas) > 0.01) cv.style.opacity = String(opCanvas)
+    } else {
+      const rel = this.ui.releaseEl
+      if (rel) {
+        const opRel = p > 0.96 ? smootherstep((p - 0.96) / 0.04) : 0
+        const cur = Number(rel.dataset.op || 0)
+        if (Math.abs(cur - opRel) > 0.01) {
+          rel.dataset.op = String(opRel)
+          rel.style.opacity = String(opRel)
+        }
       }
     }
   }
@@ -1342,56 +1341,6 @@ export class WalkthroughController {
       const op = p < 0.03 && p >= 0 ? 1 - smootherstep(p / 0.03) : 0
       const cur = Number(ui.cueEl.style.opacity || 0)
       if (Math.abs(cur - op) > 0.01) ui.cueEl.style.opacity = String(op)
-    }
-    if (ui.routeEl && this.camera) {
-      const op = p >= 0.15 && p <= 0.245
-        ? smootherstep((p - 0.15) / 0.02) * (1 - smootherstep((p - 0.235) / 0.01))
-        : 0
-      const cur = Number(ui.routeEl.style.opacity || 0)
-      if (Math.abs(cur - op) < 0.01 && cur === 0 && op === 0) {
-        // no-op
-      }
-      if (Math.abs(cur - op) > 0.01) ui.routeEl.style.opacity = String(op)
-      if (op <= 0.01) return
-      const P = WALK_CONFIG.PORTRAIT
-      const pts = [
-        [P.E, 0.05, 3.05],
-        [0.55, 0.05, 2.6],
-        [-1.57, 0.05, 2.5],
-        [-2.4, 0.05, 2.5],
-        [-2.4, 0.05, -1.4],
-        [0.8, 0.05, -1.4],
-        [0.8, 0.05, 2.1],
-        [0.95, 0.05, 2.5],
-        [P.E, 0.05, 2.6],
-        [P.E, 0.05, 6.5],
-      ]
-      const wpx = ui.routeEl.clientWidth || this.stage.clientWidth
-      const hpx = ui.routeEl.clientHeight || this.stage.clientHeight
-      const cam = this.camera
-      let d = ''
-      let len = 0
-      let prev = null
-      for (const [x, y, z] of pts) {
-        const v = new THREE.Vector3(x, y, z).project(cam)
-        if (v.z > 1) continue
-        const sx = (v.x + 1) * 0.5 * wpx
-        const sy = (1 - v.y) * 0.5 * hpx
-        if (prev) len += Math.hypot(sx - prev[0], sy - prev[1])
-        d += `${d ? ' L' : 'M'}${sx.toFixed(1)} ${sy.toFixed(1)}`
-        prev = [sx, sy]
-      }
-      ui.routeEl.setAttribute('viewBox', `0 0 ${wpx} ${hpx}`)
-      let path = ui.routeEl.querySelector('.wt-route-path')
-      if (!path) {
-        path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-        path.setAttribute('class', 'wt-route-path')
-        ui.routeEl.appendChild(path)
-      }
-      path.setAttribute('d', d)
-      const progress = clamp((p - 0.15) / 0.09, 0, 1)
-      path.setAttribute('stroke-dasharray', `${Math.max(1, len)} ${Math.max(1, len)}`)
-      path.setAttribute('stroke-dashoffset', String(len * (1 - progress)))
     }
   }
 
@@ -3830,6 +3779,54 @@ export class WalkthroughController {
         void flatCount
         flat = (maxBucket / Math.max(1, n)) * 100
         return { avgLuma: Number((sum / Math.max(1, n)).toFixed(1)), flat40: Number(flat.toFixed(1)) }
+      },
+      lumaBox: () => {
+        if (!ctl.renderer) return null
+        const gl = ctl.renderer.getContext()
+        const w = ctl.renderer.domElement.width
+        const h = ctl.renderer.domElement.height
+        const buf = new Uint8Array(w * h * 4)
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf)
+        let x0 = w, x1 = -1, n = 0
+        for (let y = 40; y < h - 8; y++) {
+          for (let x = 8; x < w - 8; x++) {
+            const i = (y * w + x) * 4
+            const lum = 0.2126 * buf[i] + 0.7152 * buf[i + 1] + 0.0722 * buf[i + 2]
+            if (lum > 60) {
+              if (x < x0) x0 = x
+              if (x > x1) x1 = x
+              n++
+            }
+          }
+        }
+        if (!n) return { n: 0 }
+        const left = x0 / w * 100
+        const right = x1 / w * 100
+        return {
+          n,
+          centre: Number(((x0 + x1) / 2 / w * 100).toFixed(2)),
+          width: Number(((x1 - x0) / w * 100).toFixed(2)),
+          left: Number(left.toFixed(2)),
+          right: Number(right.toFixed(2)),
+        }
+      },
+      goldCount: (fromP = 0, toP = 1) => {
+        if (!ctl.renderer) return null
+        api.portraitStep(Math.max(fromP, ctl.p))
+        const gl = ctl.renderer.getContext()
+        const w = ctl.renderer.domElement.width
+        const h = ctl.renderer.domElement.height
+        const buf = new Uint8Array(w * h * 4)
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf)
+        let count = 0
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4
+            const r = buf[i], g = buf[i + 1], b = buf[i + 2]
+            if (Math.abs(r - 201) <= 40 && Math.abs(g - 162) <= 40 && Math.abs(b - 75) <= 40) count++
+          }
+        }
+        return { count, w, h }
       },
       probe: (p) => ctl.probeOpeningPixels(p),
       planRects: () => {

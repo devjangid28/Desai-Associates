@@ -31,7 +31,6 @@ export default function WalkthroughSection() {
   const posterRef = useRef(null)
   const cueRef = useRef(null)
   const legendRef = useRef(null)
-  const routeRef = useRef(null)
   const reducedNavRef = useRef(null)
 
   const { debug, test, qa } = modeFromUrl()
@@ -63,7 +62,6 @@ export default function WalkthroughSection() {
       posterEl: posterRef.current,
       cueEl: cueRef.current,
       legendEl: legendRef.current,
-      routeEl: routeRef.current,
       reducedNavEl: reducedNavRef.current,
       debugFields: debugFieldsRef.current,
     })
@@ -91,7 +89,6 @@ export default function WalkthroughSection() {
       <div ref={posterRef} className="wt-poster" />
 
       <div ref={cueRef} className="wt-scroll-cue"><span className="wt-cue-line"></span><span className="wt-cue-text">Scroll</span></div>
-      <svg ref={routeRef} className="wt-route" aria-hidden="true" />
 
       <div ref={loadWrapRef} className="wt-load">
         <div className="wt-load-bar-track">

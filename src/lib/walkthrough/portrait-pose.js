@@ -58,8 +58,9 @@ export function portraitExposure(p) {
   if (p < 0.53) return 0.95 + (0.8 - 0.95) * smootherstep((p - 0.44) / 0.09)
   if (p < 0.565) return 0.8 + (0.72 - 0.8) * smootherstep((p - 0.53) / 0.035)
   if (p < 0.6) return 0.72 + (0.95 - 0.72) * smootherstep((p - 0.565) / 0.035)
-  if (p < 0.86) return 0.95
-  return 0.95 + (1.0 - 0.95) * smootherstep((p - 0.86) / 0.1)
+  if (p < 0.955) return 0.95
+  if (p < 0.985) return 0.95 + 0.05 * smootherstep((p - 0.955) / 0.03)
+  return 1.0
 }
 
 export function portraitFovFor(p, aspect) {
@@ -167,7 +168,6 @@ export function buildLapSpline() {
 
 export const LAP_SPLINE = buildLapSpline()
 export const LAP_LENGTH = LAP_SPLINE.total
-export const EXIT_LENGTH = 6.5 - 2.6
 
 function quatFromLook(pos, target, up) {
   const m = new THREE.Matrix4().lookAt(pos, target, up)
@@ -225,44 +225,84 @@ export function solveFit({ az, elev, fov, width, centre, pivot, corners, aspect 
   }
 }
 
-function projectCentreX(posArr, quatArr, fov, aspect, corners) {
-  const cam = new THREE.PerspectiveCamera(fov, aspect, 0.05, 300)
-  cam.position.set(...posArr)
-  cam.quaternion.set(...quatArr)
-  cam.fov = fov
-  cam.updateProjectionMatrix()
-  cam.updateMatrixWorld(true)
-  let x0 = 1e9
-  let x1 = -1e9
-  let n = 0
-  for (const c of corners) {
-    const v = c.clone().project(cam)
-    if (v.z > 1) continue
-    if (v.x < x0) x0 = v.x
-    if (v.x > x1) x1 = v.x
-    n++
-  }
-  if (!n) return 0
-  return (x0 + x1) / 2
+const APPROACH_P0 = 0.44
+const APPROACH_P1 = 0.56
+const CROSS_P0 = 0.56
+const CROSS_P1 = 0.645
+const LAP_P0 = 0.645
+const APPROACH_Z_END = 5.6
+const EYE_APPROACH_Y = 1.45
+const APPROACH_START_LOOK_X = 1.84
+
+function approachA(ctx) {
+  if (!ctx._approachA) ctx._approachA = getPortraitPose(0.44, ctx)
+  return ctx._approachA
 }
 
-function buildDescentSpline(ctx) {
-  if (ctx._descent) return ctx._descent
-  const A = getPortraitPose(0.44, ctx)
-  const gate = ctx.gatePos
-  ctx._descent = {
-    a: A.pos,
-    g: gate,
-    getPointAt: (u) => {
-      const t = clamp(u, 0, 1)
-      return new THREE.Vector3(
-        A.pos[0] + (gate[0] - A.pos[0]) * t,
-        A.pos[1] + (gate[1] - A.pos[1]) * t,
-        A.pos[2] + (gate[2] - A.pos[2]) * t
-      )
-    },
+function approachS(t) {
+  const x = clamp(t, 0, 1)
+  return 0.05 * smootherstep(x / 0.05) + 0.95 * x
+}
+
+function approachY(t, ctx) {
+  const y0 = approachA(ctx).pos[1]
+  return EYE_APPROACH_Y + (y0 - EYE_APPROACH_Y) * (1 - smootherstep(clamp(t / 0.5, 0, 1)))
+}
+
+function approachZ(t, ctx) {
+  const z0 = approachA(ctx).pos[2]
+  return z0 + (APPROACH_Z_END - z0) * approachS(t)
+}
+
+function approachLookAt(z, xSlide, y, t) {
+  const d = z - 4.88
+  const wClose = smootherstep(clamp((12 - d) / 6, 0, 1))
+  const lookX = xSlide + APPROACH_START_LOOK_X * (1 - smootherstep(clamp(t / 0.25, 0, 1)))
+  let lookY = 1.45 + (1.45 + Math.tan(PITCH_INSIDE_DEG * DEG) * 3.5 - 1.45) * wClose
+  const lookZ = 4.88 + ((z - 3.5) - 4.88) * wClose
+  if (y < 2.5) {
+    const req = y - Math.tan(2 * DEG) * Math.max(0.5, z - lookZ)
+    lookY = Math.min(y, Math.max(lookY, req))
   }
-  return ctx._descent
+  return new THREE.Vector3(lookX, lookY, lookZ)
+}
+
+function buildApproachGlide(ctx) {
+  if (ctx._glide) return ctx._glide
+  let p0 = 0.56
+  for (let q = APPROACH_P0; q <= APPROACH_P1 + 1e-9; q += 0.001) {
+    const t = (q - APPROACH_P0) / (APPROACH_P1 - APPROACH_P0)
+    const y = approachY(t, ctx)
+    const z = approachZ(t, ctx)
+    const fov = portraitFovFor(q, ctx.aspect)
+    const cam = new THREE.PerspectiveCamera(fov, ctx.aspect, 0.05, 300)
+    cam.position.set(0, y, z)
+    cam.quaternion.copy(quatFromLook(cam.position, approachLookAt(z, 0, y, t), UP))
+    cam.fov = fov
+    cam.updateProjectionMatrix()
+    cam.updateMatrixWorld(true)
+    let x0 = 1e9
+    let x1 = -1e9
+    for (const c of ctx.cornersFull) {
+      const v = c.clone().project(cam)
+      if (v.z > 1) continue
+      if (v.x < x0) x0 = v.x
+      if (v.x > x1) x1 = v.x
+    }
+    if ((x1 - x0) / 2 > 1.05) {
+      p0 = q
+      break
+    }
+  }
+  if (p0 > 0.54) p0 = 0.52
+  ctx._glide = { p0 }
+  return ctx._glide
+}
+
+function approachGlideX(p, ctx) {
+  const { p0 } = ctx._glide || buildApproachGlide(ctx)
+  if (p <= p0) return 0
+  return ctx.E * smootherstep((p - p0) / (APPROACH_P1 - p0))
 }
 
 export function getPortraitPose(p, ctx) {
@@ -279,68 +319,84 @@ export function getPortraitPose(p, ctx) {
 
   if (p <= 0.07) {
     const t = smootherstep(p / 0.07)
-    const s = solveFit({ az: -30 + 6 * t, elev: 40 + 2 * t, fov: FOV_OUT, width: 0.72 + 0.04 * t, centre: 56, pivot: pivotStart, corners: ctx.cornersFull, aspect: ctx.aspect })
+    const s = solveFit({ az: -48 + 24 * t, elev: 32 + 10 * t, fov: FOV_OUT, width: 0.72 + 0.02 * t, centre: 56, pivot: pivotStart, corners: ctx.cornersFull, aspect: ctx.aspect })
     pos = s.pos
     quat = s.quat
     lensShift = s.lensShift
   } else if (p <= 0.18) {
-    const t = smootherstep((p - 0.07) / 0.11)
+    const t = (p - 0.07) / 0.11
     const pivot = [pivotStart[0] + (pivotPlan[0] - pivotStart[0]) * t, pivotStart[1] + (pivotPlan[1] - pivotStart[1]) * t, pivotStart[2] + (pivotPlan[2] - pivotStart[2]) * t]
-    const corners = p < 0.135 ? ctx.cornersFull : ctx.cornersPlan
-    const s = solveFit({ az: -24 + 24 * t, elev: 42 + 28 * t, fov: FOV_OUT, width: 0.74 + 0.11 * t, centre: 56 - 14 * t, pivot, corners, aspect: ctx.aspect })
+    const s = solveFit({ az: -24 + 24 * t, elev: 42 + 28 * t, fov: FOV_OUT, width: 0.74 + 0.11 * t, centre: 56 - 14 * t, pivot, corners: ctx.cornersFull, aspect: ctx.aspect })
     pos = s.pos
     quat = s.quat
     lensShift = s.lensShift
   } else if (p <= 0.25) {
-    const t = smootherstep((p - 0.18) / 0.07)
-    const s = solveFit({ az: 0, elev: 70 - 2 * t, fov: FOV_OUT, width: 0.85, centre: 38 + 6 * t, pivot: pivotPlan, corners: ctx.cornersPlan, aspect: ctx.aspect })
-    pos = s.pos
-    quat = s.quat
+    const t = (p - 0.18) / 0.07
+    const elev = 70 + t
+    const s = solveFit({ az: 0, elev, fov: FOV_OUT, width: 0.85, centre: 42 + 2 * t, pivot: pivotPlan, corners: ctx.cornersFull, aspect: ctx.aspect })
+    const f = 1 - 0.06 * t
+    const dir = new THREE.Vector3(0, Math.sin(elev * DEG), Math.cos(elev * DEG))
+    const posV = new THREE.Vector3(...pivotPlan).addScaledVector(dir, s.dist * f)
+    pos = [posV.x, posV.y, posV.z]
+    quat = quatFromLook(posV, new THREE.Vector3(...pivotPlan), UP).toArray()
     lensShift = s.lensShift
   } else if (p <= 0.4) {
-    const t = smootherstep((p - 0.25) / 0.15)
+    if (!ctx._planAnchor) {
+      const s = solveFit({ az: 0, elev: 71, fov: FOV_OUT, width: 0.85, centre: 44, pivot: pivotPlan, corners: ctx.cornersFull, aspect: ctx.aspect })
+      ctx._planAnchor = { dist: s.dist * 0.94, lensShift: s.lensShift }
+    }
+    if (!ctx._b5Base) {
+      ctx._b5Base = solveFit({ az: 0, elev: 22, fov: FOV_OUT, width: 0.77, centre: 54, pivot: pivotFront, corners: ctx.cornersFull, aspect: ctx.aspect })
+    }
+    const tR = (p - 0.25) / 0.15
+    const t = 0.15 * smootherstep(tR / 0.15) + 0.85 * tR
     const pivot = [pivotPlan[0] + (pivotFront[0] - pivotPlan[0]) * t, pivotPlan[1] + (pivotFront[1] - pivotPlan[1]) * t, pivotPlan[2] + (pivotFront[2] - pivotPlan[2]) * t]
-    const corners = p >= 0.33 ? ctx.cornersFull : ctx.cornersPlan
-    const s = solveFit({ az: 0 - 12 * t, elev: 68 - 46 * t, fov: FOV_OUT, width: 0.77, centre: 44 + 10 * t, pivot, corners, aspect: ctx.aspect })
-    pos = s.pos
-    quat = s.quat
-    lensShift = s.lensShift
+    const az = 0
+    const elev = 71 + (22 - 71) * t
+    const dist = ctx._planAnchor.dist + (ctx._b5Base.dist - ctx._planAnchor.dist) * t
+    const dir = new THREE.Vector3(Math.sin(az * DEG) * Math.cos(elev * DEG), Math.sin(elev * DEG), Math.cos(az * DEG) * Math.cos(elev * DEG))
+    const posV = new THREE.Vector3(...pivot).addScaledVector(dir, dist)
+    pos = [posV.x, posV.y, posV.z]
+    const lookT = new THREE.Vector3(0, 1.3 + (1.45 - 1.3) * t, 0 + (4.88 - 0) * t)
+    quat = quatFromLook(posV, lookT, UP).toArray()
+    lensShift = ctx._planAnchor.lensShift + (ctx._b5Base.lensShift - ctx._planAnchor.lensShift) * t
   } else if (p <= 0.44) {
     if (!ctx._b5Base) {
-      ctx._b5Base = solveFit({ az: -12, elev: 22, fov: FOV_OUT, width: 0.77, centre: 54, pivot: pivotFront, corners: ctx.cornersFull, aspect: ctx.aspect })
+      ctx._b5Base = solveFit({ az: 0, elev: 22, fov: FOV_OUT, width: 0.77, centre: 54, pivot: pivotFront, corners: ctx.cornersFull, aspect: ctx.aspect })
     }
-    const t = smootherstep((p - 0.4) / 0.04)
+    const t = (p - 0.4) / 0.04
     const base = ctx._b5Base.pos
-    pos = [base[0], base[1], base[2] - 0.9 * t]
-    const sway = 0.35 * Math.sin(t * Math.PI)
-    const look = new THREE.Vector3(E + sway, 1.45, 4.88)
+    const f = 1 - 0.08 * t
+    pos = [0, pivotFront[1] + (base[1] - pivotFront[1]) * f, pivotFront[2] + (base[2] - pivotFront[2]) * f]
+    const swayZ = 0.06 * Math.sin(t * Math.PI)
+    const look = new THREE.Vector3(1.84 * t, 1.45, 4.88 + swayZ)
     quat = quatFromLook(new THREE.Vector3(...pos), look, UP).toArray()
     lensShift = ctx._b5Base.lensShift
-  } else if (p <= 0.53) {
-    const u = smootherstep((p - 0.44) / 0.09)
-    const spl = buildDescentSpline(ctx)
-    const pt = spl.getPointAt(u)
-    pos = [pt.x, pt.y, pt.z]
-    const look = new THREE.Vector3(door[0], door[1], door[2])
+  } else if (p <= 0.56) {
+    const t = clamp((p - APPROACH_P0) / (APPROACH_P1 - APPROACH_P0), 0, 1)
+    const xSlide = approachGlideX(p, ctx)
+    const y = approachY(t, ctx)
+    const z = approachZ(t, ctx)
+    pos = [xSlide, y, z]
+    const look = approachLookAt(z, xSlide, y, t)
     quat = quatFromLook(new THREE.Vector3(...pos), look, UP).toArray()
-    const fov = portraitFovFor(p, ctx.aspect)
-    const cx = projectCentreX(pos, quat, fov, ctx.aspect, ctx.cornersFull)
-    lensShiftX = clamp(cx / 2, -0.35, 0.35)
-  } else if (p <= 0.585) {
-    const t = (p - 0.54) / 0.045
-    const z = 5.6 - 2.55 * t
+    lensShift = (ctx._b5Base ? ctx._b5Base.lensShift : 0) * (1 - smootherstep(clamp(t / 0.15, 0, 1)))
+  } else if (p <= CROSS_P1) {
+    const t = (p - CROSS_P0) / (CROSS_P1 - CROSS_P0)
+    const z = 5.6 - 2.55 * clamp(t, 0, 1)
     pos = [E, EYE_INSIDE_Y, z]
-    const tTurn = smootherstep((p - 0.555) / 0.03)
-    const lead = LAP_SPLINE.getPointAt(Math.min(2.0 / LAP_LENGTH, 1))
-    const dirLap = new THREE.Vector3(lead.x - pos[0], 0, lead.z - z).normalize()
-    const right = new THREE.Vector3().crossVectors(dirLap, UP).normalize()
-    const fwdLap = dirLap.clone().multiplyScalar(Math.cos(10 * DEG * tTurn)).addScaledVector(right, Math.sin(10 * DEG * tTurn)).normalize()
+    const tTurn = smootherstep((p - 0.6333) / 0.0117)
+    const pLap0 = LAP_SPLINE.getPointAt(0)
+    const pLap1 = LAP_SPLINE.getPointAt(Math.min(2.0 / LAP_LENGTH, 0.999))
+    const lapDir0 = new THREE.Vector3(pLap1.x - pLap0.x, 0, pLap1.z - pLap0.z).normalize()
+    const right = new THREE.Vector3().crossVectors(lapDir0, UP).normalize()
+    const fwdLap = lapDir0.clone().multiplyScalar(Math.cos(10 * DEG * tTurn)).addScaledVector(right, Math.sin(10 * DEG * tTurn)).normalize()
     const fwd = new THREE.Vector3(0, 0, -1).lerp(fwdLap, tTurn).normalize()
     const look = new THREE.Vector3(pos[0], EYE_INSIDE_Y, z).addScaledVector(fwd, 3.5)
     look.y = EYE_INSIDE_Y + Math.tan(PITCH_INSIDE_DEG * DEG) * 3.5
     quat = quatFromLook(new THREE.Vector3(...pos), look, UP).toArray()
-  } else if (p <= 0.85) {
-    const u = (p - 0.585) / 0.265 * 0.92
+  } else if (p <= 0.945) {
+    const u = (p - LAP_P0) / (0.945 - LAP_P0)
     const pt = LAP_SPLINE.getPointAt(u)
     pos = [pt.x, EYE_INSIDE_Y, pt.z]
     const leadU = clamp(u + 2.0 / LAP_LENGTH, 0, 0.999)
@@ -352,40 +408,31 @@ export function getPortraitPose(p, ctx) {
       const b = LAP_SPLINE.getPointAt(Math.min(1, u + 0.01))
       dir = new THREE.Vector3(b.x - a.x, 0, b.z - a.z)
     }
+    if (dir.length() < 1e-4) {
+      dir = new THREE.Vector3(LAP_END_DIR[0], 0, LAP_END_DIR[2])
+    }
     dir.normalize()
     if (u > 0.82) {
-      const w = smootherstep((u - 0.82) / 0.1)
-      dir.lerp(new THREE.Vector3(LAP_END_DIR[0], 0, LAP_END_DIR[2]), w).normalize()
+      const w = smootherstep((u - 0.82) / 0.18)
+      dir.lerp(new THREE.Vector3(0, 0, 1), w).normalize()
     }
     const right = new THREE.Vector3().crossVectors(dir, UP).normalize()
-    const fwd = dir.clone().multiplyScalar(Math.cos(10 * DEG)).addScaledVector(right, Math.sin(10 * DEG)).normalize()
+    const leadTaper = u > 0.82 ? 1 - smootherstep((u - 0.82) / 0.18) : 1
+    const leadA = 10 * leadTaper * DEG
+    const fwd = dir.clone().multiplyScalar(Math.cos(leadA)).addScaledVector(right, Math.sin(leadA)).normalize()
     const horiz = 3.5
     const look = current.clone().addScaledVector(fwd, horiz)
     look.y = pos[1] + Math.tan(PITCH_INSIDE_DEG * DEG) * horiz
     quat = quatFromLook(current, look, UP).toArray()
-  } else if (p <= 0.885) {
-    const t = smootherstep((p - 0.85) / 0.035)
-    pos = [LAP_END[0], EYE_INSIDE_Y, LAP_END[1] + ((p - 0.85) / 0.035) * 0.15]
-    const current = new THREE.Vector3(...pos)
-    const dir = new THREE.Vector3(LAP_END_DIR[0], 0, LAP_END_DIR[2]).normalize()
-    const right = new THREE.Vector3().crossVectors(dir, UP).normalize()
-    const fwdLap = dir.clone().multiplyScalar(Math.cos(10 * DEG)).addScaledVector(right, Math.sin(10 * DEG)).normalize()
-    const fwd = fwdLap.lerp(new THREE.Vector3(0, 0, 1), t).normalize()
-    const look = current.clone().addScaledVector(fwd, 3.5)
-    look.y = pos[1] + Math.tan(PITCH_INSIDE_DEG * DEG) * 3.5
-    quat = quatFromLook(current, look, UP).toArray()
-  } else if (p <= 0.96) {
-    const t = (p - 0.885) / 0.075
-    const z = 2.75 + t * (6.5 - 2.75)
+  } else if (p <= 0.985) {
+    const t = smootherstep((p - 0.945) / 0.04)
+    const z = LAP_END[1] + (4.3 - LAP_END[1]) * t
     pos = [EXIT_X, EYE_INSIDE_Y, z]
-    const look = new THREE.Vector3(pos[0], EYE_INSIDE_Y + Math.tan(PITCH_INSIDE_DEG * DEG) * 3.0, pos[2] + 3.0)
+    const look = new THREE.Vector3(pos[0], EYE_INSIDE_Y + Math.tan(PITCH_INSIDE_DEG * DEG) * 3.5, pos[2] + 3.5)
     quat = quatFromLook(new THREE.Vector3(...pos), look, UP).toArray()
   } else {
-    const t = smootherstep((p - 0.96) / 0.04)
-    const start = [EXIT_X, EYE_INSIDE_Y, 6.5]
-    const end = [EXIT_X, EYE_INSIDE_Y, 7.1]
-    pos = [start[0], start[1], start[2] + (end[2] - start[2]) * t]
-    const look = new THREE.Vector3(pos[0], EYE_INSIDE_Y, pos[2] + 3.0)
+    pos = [EXIT_X, EYE_INSIDE_Y, 4.3]
+    const look = new THREE.Vector3(pos[0], EYE_INSIDE_Y + Math.tan(PITCH_INSIDE_DEG * DEG) * 3.5, pos[2] + 3.5)
     quat = quatFromLook(new THREE.Vector3(...pos), look, UP).toArray()
   }
 
