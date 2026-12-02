@@ -188,6 +188,15 @@
   }
 }
 
+/* ---------- < 767px: hide the OLD desktop horizontal-scroll projects
+   section (mod-scroll-wrap) entirely; the mobile Projects section is
+   the separate prj- component. ---------- */
+@media (max-width: 767px) {
+  .mod-scroll-wrap {
+    display: none !important;
+  }
+}
+
 /* ---------- < 480px: small phones ---------- */
 @media (max-width: 480px) {
   .demo-header__nav {

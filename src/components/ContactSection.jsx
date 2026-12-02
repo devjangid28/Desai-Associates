@@ -1,170 +1,243 @@
-import { useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
-import { contactContent } from '../data/contactContent.js'
-import InquiryModal from './InquiryModal.jsx'
+import { useRef, useState } from 'react'
 import './ContactSection.css'
 
-const reduceMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+/* "Get in touch" section, rebuilt from the Nabilissa reference form block
+   (form-box / form-head / form-body). Site palette + fonts, reference
+   layout / type scale / effects. Client-side only: nothing is sent
+   anywhere. */
+
+const SOCIALS = ['Instagram', 'Facebook', 'Youtube', 'Linkedin', 'Pinterest']
+const PURPOSES = ['Purpose 1', 'Purpose 2', 'Purpose 3']
+
+const MAGIC_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function RollLink({ children }) {
+  /* two-line roll-over: the text slides up, the duplicate slides in */
+  return (
+    <span className="git-link">
+      <span className="git-link-text">{children}</span>
+      <span className="git-link-text" aria-hidden="true">{children}</span>
+    </span>
+  )
+}
 
 export default function ContactSection() {
-  const rootRef = useRef(null)
-  const headingRef = useRef(null)
+  const [values, setValues] = useState({ name: '', email: '', purpose: '', message: '' })
+  const [errors, setErrors] = useState({})
+  const [sent, setSent] = useState(false)
   const [open, setOpen] = useState(false)
+  const [focused, setFocused] = useState({})
+  const dropdownRef = useRef(null)
+  const selectRef = useRef(null)
 
-  useEffect(() => {
-    const openInquiry = () => setOpen(true)
-    window.openInquiryModal = openInquiry
-    return () => {
-      if (window.openInquiryModal === openInquiry) delete window.openInquiryModal
+  const setValue = (key) => (e) => {
+    const v = e.target.value
+    setValues((prev) => ({ ...prev, [key]: v }))
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: false } : prev))
+  }
+
+  const setDropdown = (v) => {
+    setValues((prev) => ({ ...prev, purpose: v }))
+    setErrors((prev) => (prev.purpose ? { ...prev, purpose: false } : prev))
+    setOpen(false)
+    selectRef.current?.focus()
+  }
+
+  const validate = () => {
+    const next = {}
+    if (!values.name.trim()) next.name = true
+    if (!MAGIC_RE.test(values.email.trim())) next.email = true
+    if (!values.purpose) next.purpose = true
+    if (!values.message.trim()) next.message = true
+    setErrors(next)
+    return Object.keys(next).length === 0
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    if (!validate()) {
+      const first = ['name', 'email', 'purpose', 'message'].find((k) => errors[k] || (k === 'name' && !values.name.trim()) || (k === 'email' && !MAGIC_RE.test(values.email.trim())) || (k === 'purpose' && !values.purpose) || (k === 'message' && !values.message.trim()))
+      const el = document.getElementById(first === 'purpose' ? 'git-purpose-select' : `git-${first}`)
+      el?.focus()
+      return
     }
-  }, [])
+    // TODO: send the payload to the real backend/API here.
+    // { name, email, purpose, message }
+    setSent(true)
+    setValues({ name: '', email: '', purpose: '', message: '' })
+    setErrors({})
+  }
 
-  useEffect(() => {
-    const root = rootRef.current
-    if (!root || reduceMotion()) return
+  const handleKeyDown = (e) => {
+    if (!open) return
+    if (e.key === 'Escape') {
+      setOpen(false)
+      selectRef.current?.focus()
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      const idx = Math.max(PURPOSES.indexOf(values.purpose), 0)
+      setValues((prev) => ({ ...prev, purpose: PURPOSES[(idx + 1) % PURPOSES.length] }))
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      const idx = PURPOSES.indexOf(values.purpose)
+      const next = idx <= 0 ? PURPOSES.length - 1 : idx - 1
+      setValues((prev) => ({ ...prev, purpose: PURPOSES[next] }))
+    }
+  }
 
-    const words = Array.from(headingRef.current.querySelectorAll('.ct-word'))
-    const rest = Array.from(root.querySelectorAll('[data-ct-fade]'))
+  const focusField = (key) => () => setFocused((prev) => ({ ...prev, [key]: true }))
+  const blurField = (key) => () => setFocused((prev) => ({ ...prev, [key]: false }))
 
-    gsap.set(words, { yPercent: 110 })
-    gsap.set(rest, { opacity: 0, y: 20 })
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return
-        io.disconnect()
-        const tl = gsap.timeline()
-        tl.to(words, { yPercent: 0, duration: 0.8, ease: 'power3.out', stagger: 0.05 })
-        tl.to(
-          rest,
-          { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.12 },
-          '-=0.4'
-        )
-      },
-      { threshold: 0.25 }
-    )
-    io.observe(root)
-    return () => io.disconnect()
-  }, [])
-
-  const headingWords = contactContent.heading.split(' ')
+  const labelActive = (key) => focused[key] || Boolean(values[key])
+  const fieldClass = (key) => `git-field${errors[key] ? ' git-error' : ''}`
 
   return (
-    <section id="contact" className="ct" ref={rootRef} aria-labelledby="ct-title">
-      <div className="contact-bg" aria-hidden="true">
-        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <filter id="c-mottle" x="-20%" y="-20%" width="140%" height="140%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.010 0.014" numOctaves="3" seed="7" result="n" />
-              <feColorMatrix
-                in="n"
-                type="matrix"
-                values="0 0 0 0 0.96  0 0 0 0 0.93  0 0 0 0 0.86  0 0 0 1 0"
-              />
-            </filter>
-            <filter id="c-grain" x="-20%" y="-20%" width="140%" height="140%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="n" />
-              <feColorMatrix
-                in="n"
-                type="matrix"
-                values="0 0 0 0 0.05  0 0 0 0 0.05  0 0 0 0 0.05  0 0 0 1 0"
-              />
-            </filter>
-            <filter id="c-pane-blur" x="-60%" y="-60%" width="220%" height="220%">
-              <feGaussianBlur stdDeviation="22" />
-            </filter>
-            <filter id="c-pane-halo" x="-60%" y="-60%" width="220%" height="220%">
-              <feGaussianBlur stdDeviation="70" />
-            </filter>
-            <filter id="c-leaf-blur" x="-80%" y="-80%" width="260%" height="260%">
-              <feGaussianBlur stdDeviation="14" />
-            </filter>
-            <linearGradient id="c-warm" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#fff3d6" />
-              <stop offset="1" stopColor="#fff3d6" stopOpacity="0" />
-            </linearGradient>
-            <g id="c-pane">
-              <rect x="861" y="330" width="170" height="760" />
-              <rect x="1045" y="330" width="170" height="760" />
-              <rect x="1229" y="330" width="170" height="760" />
-            </g>
-          </defs>
+    <section id="contact" className="ct git-contact" aria-labelledby="git-title">
+      <div className="git-box">
+        <div className="git-head">
+          <div className="git-title" aria-label="Let Ideas Take Shape">
+            <h2 id="git-title" className="git-h1-thin">Let</h2>
+            <div className="git-shine git-h1-book">Ideas</div>
+            <h2 className="git-h1-thin">Take</h2>
+            <h2 className="git-h1-thin">Shape</h2>
+          </div>
+        </div>
 
-          <rect
-            width="1600"
-            height="900"
-            fill="#fff"
-            filter="url(#c-mottle)"
-            style={{ opacity: 'var(--contact-mottle-opacity)', mixBlendMode: 'multiply' }}
-          />
-          <rect
-            width="1600"
-            height="900"
-            fill="#fff"
-            filter="url(#c-grain)"
-            style={{ opacity: 'var(--contact-grain-opacity)', mixBlendMode: 'multiply' }}
-          />
+        <div className="git-body">
+          <div className="git-contact">
+            <div className="git-contact-item git-contact-phone">
+              <p className="git-contact-title">Phone</p>
+              <a className="git-bold" href="#">
+                <RollLink>+91123456789</RollLink>
+                <span className="git-whatsapp">(whatsapp)</span>
+              </a>
+            </div>
 
-          <g className="c-window">
-            <g transform="skewX(-14)">
-              <use
-                href="#c-pane"
-                fill="var(--contact-light)"
-                filter="url(#c-pane-halo)"
-                transform="translate(1130 330) scale(1.12) translate(-1130 -330)"
-                style={{ opacity: 'var(--contact-window-halo)' }}
-              />
-              <use
-                href="#c-pane"
-                fill="var(--contact-light)"
-                filter="url(#c-pane-blur)"
-                style={{ opacity: 'var(--contact-light-opacity)' }}
-              />
-              <use href="#c-pane" fill="url(#c-warm)" filter="url(#c-pane-blur)" opacity="0.9" />
-            </g>
-          </g>
+            <div className="git-contact-item git-contact-mail">
+              <p className="git-contact-title">Mail</p>
+              <a className="git-bold" href="#">
+                <RollLink>info@desaiassociates.com</RollLink>
+              </a>
+            </div>
 
-          <g
-            className="c-leaves"
-            filter="url(#c-leaf-blur)"
-            style={{
-              fill: 'rgb(var(--contact-leaf))',
-              stroke: 'rgb(var(--contact-leaf))',
-              fillOpacity: 'var(--contact-leaf-opacity)',
-              strokeOpacity: 'var(--contact-leaf-opacity)',
-            }}
-          >
-            <ellipse cx="0" cy="0" rx="110" ry="34" transform="translate(110 880) rotate(-25)" />
-            <ellipse cx="0" cy="0" rx="80" ry="26" transform="translate(250 830) rotate(10)" />
-            <ellipse cx="0" cy="0" rx="95" ry="30" transform="translate(380 900) rotate(-40)" />
-            <ellipse cx="0" cy="0" rx="70" ry="22" transform="translate(470 760) rotate(30)" />
-            <ellipse cx="0" cy="0" rx="60" ry="18" transform="translate(150 760) rotate(-60)" />
-            <ellipse cx="0" cy="0" rx="75" ry="24" transform="translate(640 860) rotate(-15)" />
-            <ellipse cx="0" cy="0" rx="55" ry="17" transform="translate(300 620) rotate(60)" />
-            <path d="M 140 900 C 200 820, 260 780, 330 700" fill="none" strokeWidth="4" />
-            <path d="M 420 920 C 470 850, 520 820, 600 780" fill="none" strokeWidth="3" />
-          </g>
-        </svg>
+            <div className="git-contact-item git-contact-offices">
+              <p className="git-contact-title">Offices</p>
+              <p className="git-bold">HQ in Vadodara</p>
+            </div>
+
+            <div className="git-contact-item git-contact-socials">
+              <p className="git-contact-title">Socials</p>
+              {SOCIALS.map((s) => (
+                <a key={s} className="git-bold" href="#">
+                  <RollLink>{s}</RollLink>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <form className="git-form" noValidate onSubmit={handleSubmit} onKeyDown={handleKeyDown}>
+            <div className="git-fields">
+              <div className={fieldClass('name')}>
+                <label htmlFor="git-name" className={`git-label${labelActive('name') ? ' active' : ''}`}>Name</label>
+                <input
+                  id="git-name"
+                  name="name"
+                  type="text"
+                  className="git-input"
+                  value={values.name}
+                  onChange={setValue('name')}
+                  onFocus={focusField('name')}
+                  onBlur={blurField('name')}
+                />
+              </div>
+
+              <div className={fieldClass('email')}>
+                <label htmlFor="git-email" className={`git-label${labelActive('email') ? ' active' : ''}`}>Email</label>
+                <input
+                  id="git-email"
+                  name="email"
+                  type="email"
+                  className="git-input"
+                  value={values.email}
+                  onChange={setValue('email')}
+                  onFocus={focusField('email')}
+                  onBlur={blurField('email')}
+                />
+              </div>
+
+              <div className={fieldClass('purpose')}>
+                <div className="git-dropdown" ref={dropdownRef}>
+                  <button
+                    id="git-purpose-select"
+                    type="button"
+                    className="git-select"
+                    aria-haspopup="listbox"
+                    aria-expanded={open}
+                    onClick={() => setOpen((o) => !o)}
+                    onBlur={(e) => {
+                      if (open && !e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+                    }}
+                  >
+                    <span className={`git-select-value${labelActive('purpose') ? ' active' : ''}`}>{values.purpose || 'Purpose'}</span>
+                    <svg className="git-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1" />
+                    </svg>
+                  </button>
+                  <ul className="git-options" role="listbox" aria-label="Purpose" hidden={!open}>
+                    {PURPOSES.map((p) => (
+                      <li
+                        key={p}
+                        role="option"
+                        aria-selected={values.purpose === p}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => setDropdown(p)}
+                      >
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className={fieldClass('message')}>
+                <label htmlFor="git-message" className={`git-label${labelActive('message') ? ' active' : ''}`}>Message</label>
+                <textarea
+                  id="git-message"
+                  name="message"
+                  className="git-textarea"
+                  value={values.message}
+                  onChange={setValue('message')}
+                  onFocus={focusField('message')}
+                  onBlur={blurField('message')}
+                />
+              </div>
+            </div>
+
+            <div className={`git-btns${sent ? ' sent' : ''}`}>
+              <div className="git-btnanim-box">
+                <button type="submit" className="git-anim git-black git-btnanim">
+                  <span className="git-btn-decor" aria-hidden="true">
+                    <svg className="git-icon" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M8.78109 5.33327L5.20509 1.75726L6.14789 0.814453L11.3334 5.99993L6.14789 11.1853L5.20509 10.2425L8.78109 6.6666H0.666687V5.33327H8.78109Z" fill="#0B0B0B" />
+                    </svg>
+                  </span>
+                  <span className="git-btn-wrap">
+                    <span className="git-btn-text">submit</span>
+                    <span className="git-btn-text" aria-hidden="true">submit</span>
+                  </span>
+                </button>
+              </div>
+
+              <div className="git-sent" aria-hidden="true">
+                <svg className="git-icon" viewBox="0 0 14 14" fill="none">
+                  <path d="M12.8332 7.78248C12.4682 7.65351 12.0756 7.58333 11.6665 7.58333C9.73351 7.58333 8.1665 9.15034 8.1665 11.0833C8.1665 11.4924 8.23668 11.8851 8.36565 12.25H1.74984C1.42767 12.25 1.1665 11.9888 1.1665 11.6667V2.33333C1.1665 2.01117 1.42767 1.75 1.74984 1.75H12.2498C12.572 1.75 12.8332 2.01117 12.8332 2.33333V7.78248ZM7.03519 6.81502L3.29405 3.63866L2.53896 4.52801L7.04248 8.35164L11.4649 4.52443L10.7014 3.64224L7.03519 6.81502ZM11.0832 12.8333L9.0208 10.771L9.84575 9.94601L11.0832 11.1834L13.1455 9.121L13.9705 9.94601L11.0832 12.8333Z" fill="#F1F1F1" />
+                </svg>
+                <span>sent</span>
+              </div>
+            </div>
+          </form>
+        </div>
       </div>
-      <div className="ct-inner">
-        <p className="ct-label">{contactContent.label}</p>
-        <h2 id="ct-title" className="ct-title" ref={headingRef}>
-          {headingWords.map((word, i) => (
-            <span key={i} className="ct-word-wrap">
-              <span className="ct-word">{word}</span>
-            </span>
-          ))}
-        </h2>
-        <p className="ct-paragraph" data-ct-fade>
-          {contactContent.paragraph}
-        </p>
-        <button type="button" className="ct-btn" data-ct-fade onClick={() => setOpen(true)}>
-          {contactContent.buttonLabel}
-        </button>
-      </div>
-
-      <InquiryModal open={open} onClose={() => setOpen(false)} />
     </section>
   )
 }

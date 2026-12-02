@@ -1,0 +1,405 @@
+/* ------------------------------------------------------------------
+   Mobile-only "Projects" section (max-width 767px), ported from the
+   live reference .mod-scroll__projects / .mod-scroll__pin /
+   .mod-scroll__cierre on https://normalisboring.es/ measured at 386px
+   via CDP (ground truth):
+     - item content height 100svh; image block 62svh; text block
+       38svh (measured 496px / 304px at 386x800)
+     - title t-titulo-xxl 28.87px @386 = 7.48vw, lh 1
+     - data row t-parrafo-l 13.2px = 3.42vw, lh 18.15px = 4.7vw
+     - btn t-parrafo-l, padding 6.92px 16.16px = 1.79vw 4.19vw,
+       radius 19.73px = 5.11vw, border 1px
+     - last-item carousel item 40vh, see-all tile 20vh blue
+     - last-item content: label 12.37px = 3.2vw centered, title lines
+       7.48vw lh 1 (left/right alternating), paragraph f-edit
+       16.5px = 4.27vw lh 21.44px = 5.56vw
+     - cierre: red #DB5C59, flipMedia--upDown image width
+       calc(100% - 3 * 1.953vw), aspect 1226/689
+   Fonts are the locally loaded ones (Editorialnew-Ultralight /
+   Juana-Regular / Izmir-Regular, see MobileTermsSection.css).
+   Scroll behavior copies the reference scroll.js/main.js mobile
+   branch (see MobileProjectsSection.jsx).
+   ------------------------------------------------------------------ */
+
+.prj-section {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .prj-section {
+    display: block;
+    position: relative;
+    overflow: clip;
+    background: #f9f4ee;
+  }
+
+  /* ---------- A) intro (label + line-by-line paragraph) ---------- */
+  .prj-wrap-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.953vw; /* ref grid gap 0.75rem @386 */
+    padding: 6.25vw 1.953vw; /* ref wrapper padd */
+  }
+
+  .prj-intro {
+    font-family: 'Editorialnew-Ultralight', sans-serif;
+    font-style: italic;
+    font-weight: 100;
+    font-size: 3.42vw; /* ref t-parrafo-l 13.2px @386 */
+    line-height: 4.7vw; /* ref 18.15px @386 */
+    color: #111;
+  }
+
+  .prj-text {
+    width: 85vw;
+    font-family: 'Izmir-Regular', sans-serif;
+    font-weight: 100;
+    font-size: 3.2vw; /* ref t-parrafo 12.37px @386 */
+    line-height: 4.06vw; /* ref 15.67px @386 */
+    color: #111;
+  }
+
+  .prj-text .line {
+    overflow: clip;
+  }
+
+  /* ---------- B) project items ---------- */
+  .prj-item {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .prj-item--beige {
+    background: #ece4da;
+  }
+
+  .prj-item--grey {
+    background: #707070;
+  }
+
+  .prj-item--blue {
+    background: #c7d7e9;
+  }
+
+  .prj-item--last {
+    overflow: visible;
+  }
+
+  .prj-item__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100vw;
+    height: 100svh;
+  }
+
+  .prj-item__image {
+    position: relative;
+    z-index: 2;
+    height: 62svh;
+    will-change: transform, width, height;
+  }
+
+  .prj-item__image-wrap {
+    height: 62svh;
+  }
+
+  .prj-item__image-wrap img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 62svh;
+    object-fit: cover;
+    object-position: center center;
+    will-change: transform, width, height;
+  }
+
+  .prj-item__text {
+    position: relative;
+    flex: 1;
+    height: 38svh;
+    width: 100%;
+    z-index: 1;
+  }
+
+  .prj-item__title {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0 1.953vw; /* ref --margin 0.75rem @386 */
+    font-size: 7.48vw; /* ref t-titulo-xxl 28.87px @386 */
+    line-height: 7.48vw;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .prj-item__title > div {
+    overflow: hidden;
+  }
+
+  .prj-item__data {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .prj-item__data > div,
+  .prj-item__data > span {
+    position: absolute;
+    overflow: hidden;
+  }
+
+  .prj-item__data > div > span,
+  .prj-item__data > span > a {
+    position: relative;
+    display: block;
+  }
+
+  .prj-item__data > div:nth-child(1) {
+    top: 1.953vw;
+    left: 1.953vw;
+  }
+
+  .prj-item__data > div:nth-child(2) {
+    top: 1.953vw;
+    right: 1.953vw;
+  }
+
+  .prj-item__data > div:nth-child(3) {
+    bottom: 1.953vw;
+    left: 1.953vw;
+  }
+
+  .prj-item__data > span:nth-child(4) {
+    bottom: 1.953vw;
+    right: 1.953vw;
+  }
+
+  .prj-data-year,
+  .prj-data-place,
+  .prj-data-num {
+    font-weight: 100;
+    font-size: 3.42vw; /* ref t-parrafo-l 13.2px @386 */
+    line-height: 4.7vw; /* ref 18.15px @386 */
+    color: #111;
+  }
+
+  .prj-btn {
+    cursor: pointer;
+    background: #000;
+    color: #fff;
+    padding: 1.79vw 4.19vw; /* ref 6.92px 16.16px @386 */
+    border: 1px solid #000;
+    border-radius: 5.11vw; /* ref 19.73px @386 */
+    white-space: nowrap;
+    font-family: 'Editorialnew-Ultralight', sans-serif;
+    font-weight: 100;
+    font-size: 3.42vw;
+    line-height: 4.7vw;
+    text-decoration: none;
+  }
+
+  .prj-btn--inv {
+    background: #ece4da;
+    color: #000;
+  }
+
+  .prj-btn--grey {
+    background: #707070;
+    color: #000;
+  }
+
+  .prj-btn--blue {
+    background: #c7d7e9;
+    color: #000;
+  }
+
+  .prj-btn--beige {
+    background: #ece4da;
+    color: #000;
+  }
+
+  .prj-btn.disabled {
+    pointer-events: none;
+  }
+
+  /* ---------- C) last-item carousel ---------- */
+  .prj-carousel {
+    position: relative;
+    z-index: 3;
+  }
+
+  .prj-carousel__item {
+    position: relative;
+    width: 100%;
+    height: 40vh; /* ref last-item carousel item 40vh */
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .prj-carousel__item__image {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    display: block;
+    width: 100%;
+  }
+
+  .prj-carousel__item__image-wrap {
+    display: block;
+    width: 100%;
+  }
+
+  .prj-carousel__item__image-wrap img {
+    display: block;
+    width: 100%;
+    height: 40vh;
+    object-fit: cover;
+    object-position: center center;
+  }
+
+  .prj-carousel__item__arrow {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.8rem;
+    transform: scale(1.5);
+    transform-origin: top right;
+    z-index: 2;
+  }
+
+  .prj-carousel__item--link {
+    height: 20vh; /* ref see-all tile 20vh */
+    padding: 0;
+    border: unset;
+    border-radius: unset;
+    background: #c7d7e9;
+    color: #000;
+    text-decoration: none;
+  }
+
+  .prj-carousel__item__text {
+    font-family: 'Editorialnew-Ultralight', sans-serif;
+    font-weight: 100;
+    font-size: 4.27vw; /* ref t-titulo-l 16.5px @386 */
+  }
+
+  /* ---------- D) last-item content ---------- */
+  .prj-last-content {
+    position: relative;
+    background: #fff;
+    z-index: 1;
+  }
+
+  .prj-last-content__wrap {
+    position: relative;
+    width: 100%;
+    padding: 0 1.953vw 6.25vw; /* ref last wrap padding-bottom 2.4rem */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .prj-last-content__section {
+    width: 100%;
+    text-align: center;
+    margin: 3.85vw 0 5.13vw; /* ref 0.9rem / 1.2rem @386 */
+    font-family: 'Editorialnew-Ultralight', sans-serif;
+    font-weight: 100;
+    font-size: 3.2vw; /* ref 12.37px @386 */
+    line-height: 4.06vw; /* ref 15.67px @386 */
+    color: #000;
+  }
+
+  .prj-last-content__title {
+    width: 100%;
+    margin-bottom: 3rem;
+    color: #000;
+  }
+
+  .prj-last-content__title .line {
+    overflow: clip;
+    width: 100%;
+    font-family: 'Juana-Regular', sans-serif;
+    font-weight: 100;
+    font-size: 7.48vw; /* ref t-titulo-xxl 28.87px @386 */
+    line-height: 1; /* ref lh-less @<=950 */
+    text-transform: uppercase;
+  }
+
+  .prj-last-content__title .line.t-right {
+    text-align: right;
+  }
+
+  .prj-last-content__text {
+    width: 100%;
+  }
+
+  .prj-last-content__text p {
+    font-family: 'Editorialnew-Ultralight', sans-serif;
+    font-weight: 100;
+    font-size: 4.27vw; /* ref --titulo 16.5px @386 */
+    line-height: 5.56vw; /* ref --titulo-lh 21.44px @386 */
+    color: #000;
+    margin: 0;
+  }
+
+  .prj-last-content__text p .line {
+    overflow: clip;
+  }
+
+  /* ---------- F) cierre (red, flipMedia upDown) ---------- */
+  .prj-cierre {
+    position: relative;
+    z-index: 15;
+    width: 100%;
+    background: #db5c59; /* ref --red */
+  }
+
+  .prj-cierre__content {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 6.25vw 0; /* ref 2.4rem @386 */
+  }
+
+  .prj-cierre__image {
+    position: relative;
+    display: block;
+    width: calc(100% - 1.953vw * 3); /* ref width calc(100% - 3 wrapper padd) */
+    aspect-ratio: 1226 / 689; /* ref measured
+196px @386 */
+    overflow: clip;
+  }
+
+  .prj-flip__media {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .prj-flip__media .prj-flip__wrap,
+  .prj-flip__media img {
+    position: relative;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+  }
+
+  .prj-flip__media--down .prj-flip__wrap {
+    height: 110%; /* ref flipMedia--upDown down wrap 110% */
+  }
+
+  .prj-flip__media--up {
+    z-index: 2;
+    will-change: transform;
+  }
+}

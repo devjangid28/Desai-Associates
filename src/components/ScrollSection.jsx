@@ -81,7 +81,14 @@ export default function ScrollSection() {
       return
     }
 
-    ScrollTrigger.config({ ignoreMobileResize: true })
+    // Desktop-only section: the horizontal-scroll build lives inside a
+    // gsap.matchMedia("(min-width: 768px)") context, so on phones (<768px)
+    // it creates no triggers, pins or inline styles and crossing the
+    // breakpoint cleanly kills/reverts everything (no reload needed).
+    // Mobile Projects live in the separate prj- component.
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 768px)', () => {
+      ScrollTrigger.config({ ignoreMobileResize: true })
     gsap.ticker.lagSmoothing(0)
 
     const debug = new URLSearchParams(window.location.search).has('debug')
@@ -804,12 +811,17 @@ export default function ScrollSection() {
     tryPageCleanRefresh()
     cleanups.push(() => clearTimeout(pageCleanTimer))
 
-    return () => {
-      cleanups.forEach((fn) => fn())
-      splits.forEach((s) => s.revert())
-      ctx.revert()
-      gsap.killTweensOf(sc)
-    }
+      return () => {
+        cleanups.forEach((fn) => fn())
+        splits.forEach((s) => s.revert())
+        ctx.revert()
+        gsap.killTweensOf(sc)
+        // leave no JS-set height on the hidden wrapper
+        wrap.style.height = ''
+      }
+    })
+
+    return () => mm.revert()
   }, [])
 
   return (

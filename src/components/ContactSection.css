@@ -1,250 +1,763 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;500;600;700&family=Instrument+Serif&display=swap');
+/* ------------------------------------------------------------------
+   "Get in touch" section — rebuilt from the Nabilissa reference form
+   block (form-box / form-head / form-body) measured at 1280px and
+   386px. Site palette + fonts; reference layout, spacing, type scale
+   and effects. All rules are scoped under .git-contact (git- prefix).
+   ------------------------------------------------------------------ */
 
-#contact {
-  --ct-ink: #1f1f1d;
-  --ct-btn: #1e1e1e;
-  --ct-btn-hover: #3a3a38;
-  --ct-btn-text: #f4f3ec;
-  --ct-muted: #8c8b86;
-  --ct-serif: 'Instrument Serif', var(--font-display);
-  --ct-sans: 'Archivo Narrow', var(--font-body);
+@font-face {
+  font-family: 'GothamThin';
+  src: url('/git/fonts/gotham_thin.otf') format('opentype');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
 
-  --contact-wall: #efe9dd;
-  --contact-wall-light: #f6f1e7;
-  --contact-wall-sand: #e7dccb;
-  --contact-wall-shade: #e1d6c4;
-  --contact-light: #fffaf0;
-  --contact-light-opacity: 0.55;
-  --contact-window-halo: 0.25;
-  --contact-mottle-opacity: 0.22;
-  --contact-grain-opacity: 0.05;
-  --contact-leaf: 92, 84, 66;
-  --contact-leaf-opacity: 0.10;
-  --contact-motion: 1;
-  --contact-window-drift: 32s;
-  --contact-leaf-sway: 14s;
+@font-face {
+  font-family: 'GothamBook';
+  src: url('/git/fonts/gotham_book.otf') format('opentype');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+.git-contact {
+  --git-ink: #211a19;
+  --git-ink-20: rgba(33, 26, 25, 0.2);
+  --git-ink-08: rgba(33, 26, 25, 0.08);
+  --git-ink-04: rgba(33, 26, 25, 0.04);
+  --git-cream: #f9f4ee;
+  --git-accent: #c9a86a;
+  --git-red: #db5c59;
+  --git-ease: cubic-bezier(0.83, 0, 0.17, 1);
+  --git-thin: 'GothamThin', sans-serif;
+  --git-book: 'GothamBook', sans-serif;
+  --git-sans: 'Helvetica Now Display', Arial, sans-serif;
 
   position: relative;
-  overflow: hidden;
-  min-height: 92svh;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  padding: 0;
-  background: var(--contact-wall);
-  color: var(--ct-ink);
-}
-
-#contact .ct-inner {
-  position: relative;
-  z-index: 1;
-}
-
-/* ---------- limewash wall: layered hand-applied patches ---------- */
-.contact-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-  contain: paint;
-  background:
-    radial-gradient(60% 55% at 18% 22%, var(--contact-wall-light) 0%, transparent 70%),
-    radial-gradient(55% 60% at 82% 30%, var(--contact-wall-sand) 0%, transparent 72%),
-    radial-gradient(70% 55% at 50% 100%, var(--contact-wall-shade) 0%, transparent 75%),
-    radial-gradient(45% 45% at 8% 85%, #e4e2d4 0%, transparent 70%),
-    var(--contact-wall);
-}
-
-/* ---------- soft vignette + grounding fade ---------- */
-.contact-bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, transparent 0%, rgba(31, 31, 29, 0.04) 100%) bottom / 100% 120px no-repeat,
-    radial-gradient(120% 100% at 50% 45%, transparent 55%, rgba(120, 104, 80, 0.08) 100%);
-}
-
-.contact-bg svg {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  display: block;
+  margin: 0;
+  padding: clamp(3rem, 8vw, 6rem) clamp(1.25rem, 4vw, 3rem);
+  background: transparent;
+  color: var(--git-ink);
+  overflow: clip;
 }
 
-/* ---------- ambient motion: window drift + leaf sway ---------- */
-.contact-bg .c-window {
-  animation: contact-window-drift var(--contact-window-drift) ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-.contact-bg .c-leaves {
-  animation: contact-leaf-sway var(--contact-leaf-sway) ease-in-out infinite alternate;
-  will-change: transform;
-  transform-box: fill-box;
-  transform-origin: 15% 85%;
-}
-
-@keyframes contact-window-drift {
-  from {
-    transform: translate(calc(-1.5vw * var(--contact-motion)), calc(-1vh * var(--contact-motion)));
-  }
-  to {
-    transform: translate(calc(1.5vw * var(--contact-motion)), calc(1vh * var(--contact-motion)));
-  }
-}
-
-@keyframes contact-leaf-sway {
-  from {
-    transform: translateX(calc(-8px * var(--contact-motion))) rotate(calc(-1.4deg * var(--contact-motion)));
-  }
-  to {
-    transform: translateX(calc(8px * var(--contact-motion))) rotate(calc(1.4deg * var(--contact-motion)));
-  }
-}
-
-#contact .ct-inner {
-  display: flex;
-  flex-flow: column;
-  align-items: center;
-  text-align: center;
-  padding: 10vh 5vw;
-}
-
-#contact .ct-label {
-  font-family: var(--ct-sans);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ct-ink);
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.git-box {
   position: relative;
+  display: block;
+  width: 100%;
+  max-width: 60rem;
+  margin: 0 auto;
 }
 
-#contact .ct-label::before,
-#contact .ct-label::after {
-  content: '';
-  width: 7px;
-  height: 15px;
-  border: 1.5px solid currentColor;
+.git-contact :focus-visible {
+  outline: 2px solid var(--git-accent);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+
+/* ---------- type helpers ---------- */
+.git-h1-thin,
+.git-h1-book {
+  font-family: var(--git-thin);
+  font-weight: 100;
+  font-size: 6.94vw; /* ref h1 6.25rem @1280 */
+  line-height: 90%;
+  letter-spacing: -0.08em;
+  text-transform: uppercase;
+}
+
+.git-h1-book {
+  font-family: var(--git-book);
+}
+
+.git-b1 {
+  font-family: var(--git-sans);
+  font-size: 1.17vw; /* ref b1 0.9375rem @1280 */
+  line-height: 135%;
+}
+
+.git-bold {
+  font-weight: 500;
+}
+
+/* ---------- heading (form-head) ---------- */
+.git-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.git-title {
   display: block;
 }
 
-#contact .ct-label::before {
-  border-right: 0;
+/* text-shine (ref .text-shine: base / shine gradient over the word) */
+.git-shine {
+  --base: #211a19;
+  --shine-size: 30%;
+  --speed: 1.5s;
+  background-clip: text;
+  -webkit-background-clip: text;
+  background-image: linear-gradient(
+    90deg,
+    var(--base) 0,
+    var(--base) calc(50% - var(--shine-size) / 2),
+    #d9c7a8 50%,
+    var(--base) calc(50% + var(--shine-size) / 2),
+    var(--base) 100%
+  );
+  background-position: -30% 0;
+  background-size: 200% 100%;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  padding-right: 0.625rem;
 }
 
-#contact .ct-label::after {
-  border-left: 0;
+@keyframes git-shine-in {
+  to {
+    background-position: 130% 0;
+  }
 }
 
-#contact .ct-title {
-  font-family: var(--ct-serif);
-  font-weight: 400;
-  font-size: clamp(40px, 3.7vw, 72px);
-  line-height: 1;
-  letter-spacing: -0.015em;
-  margin-top: 28px;
+@media (hover: hover) {
+  .git-shine:hover {
+    animation: git-shine-in var(--speed) var(--git-ease) 1;
+  }
 }
 
-#contact .ct-word-wrap {
+/* ---------- body: two columns (form-body) ---------- */
+.git-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4.5rem; /* ref --72 */
+  margin-top: 4.5rem; /* ref --72 */
+}
+
+/* ---------- contact column ---------- */
+.git-contact {
+  display: flex;
+  flex-direction: column;
+}
+
+.git-contact-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 1.25rem; /* ref --20 */
+}
+
+.git-contact-item:last-child {
+  margin-bottom: 0;
+}
+
+.git-contact-title {
+  margin-bottom: 0.25rem; /* ref --4 */
+  color: var(--git-ink);
+}
+
+.git-contact a {
+  position: relative;
   display: inline-block;
+  color: var(--git-ink);
+  text-decoration: none;
+}
+
+.git-contact-offices p:last-child {
+  margin-top: 0.25rem;
+}
+
+.git-contact-socials {
+  gap: 0.375rem;
+}
+
+.git-whatsapp {
+  position: absolute;
+  bottom: 0;
+  left: 100%;
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+
+/* two-line roll-over link (ref .animation-container .link) */
+.git-link {
+  display: inline-block;
+  position: relative;
   overflow: hidden;
-  vertical-align: bottom;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
-  margin-right: 0.25em;
-  white-space: nowrap;
 }
 
-#contact .ct-word-wrap:last-child {
-  margin-right: 0;
+.git-link-text {
+  display: block;
+  transition: transform 0.6s var(--git-ease);
 }
 
-#contact .ct-word {
-  display: inline-block;
-  will-change: transform;
+.git-link-text:nth-child(2) {
+  position: absolute;
+  left: 0;
+  top: 100%;
 }
 
-#contact .ct-paragraph {
-  max-width: 360px;
-  font-family: var(--ct-sans);
-  font-weight: 400;
-  font-size: 22px;
-  line-height: 1.4;
-  color: var(--ct-muted);
-  margin-top: 36px;
+@media (hover: hover) {
+  .git-link:hover .git-link-text {
+    transform: translateY(-100%);
+  }
 }
 
-#contact .ct-btn {
-  width: 240px;
-  height: 54px;
-  margin-top: 48px;
+/* ---------- form column ---------- */
+.git-form {
+  display: block;
+}
+
+.git-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem; /* ref gap 1rem */
+}
+
+.git-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.git-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translateY(1rem);
+  transition: all 0.6s var(--git-ease);
+  pointer-events: none;
+  color: var(--git-ink);
+}
+
+.git-label.active {
+  font-size: 0.625rem;
+  opacity: 0.6;
+  transform: translateY(0);
+}
+
+.git-input,
+.git-select,
+.git-textarea {
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--git-ink-20); /* ref underline 1px */
+  border-radius: 0;
+  display: block;
+  width: 100%;
+  outline: none;
+  font-family: var(--git-sans);
+  font-size: 1.17vw;
+  line-height: 135%;
+  color: var(--git-ink);
+  text-align: left;
+}
+
+.git-input {
+  height: 3.5rem; /* ref 3.5rem */
+  padding-top: 0.5rem;
+}
+
+.git-textarea {
+  min-height: 7.25rem; /* ref 7.25rem */
+  padding-top: 1.25rem;
+  resize: none;
+}
+
+.git-field.git-error .git-input,
+.git-field.git-error .git-select,
+.git-field.git-error .git-textarea {
+  border-color: var(--git-red);
+}
+
+.git-field.git-error .git-label {
+  color: var(--git-red);
+}
+
+/* ---------- custom dropdown (Purpose) ---------- */
+.git-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.git-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  height: 3.5rem;
+  padding-top: 0.5rem;
+}
+
+.git-select-value {
+  color: var(--git-ink);
+  opacity: 1;
+}
+
+.git-select-value.active {
+  font-size: 0.625rem;
+  opacity: 0.6;
+  transform: translateY(-0.35rem);
+}
+
+.git-chevron {
+  width: 0.75rem;
+  height: 0.75rem;
+  transition: transform 0.4s var(--git-ease);
+  color: var(--git-ink);
+}
+
+.git-select[aria-expanded='true'] .git-chevron {
+  transform: rotate(180deg);
+}
+
+.git-options {
+  position: absolute;
+  top: calc(100% - 0.25rem);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0.375rem 0;
+  list-style: none;
+  background: var(--git-cream);
+  border: 1px solid var(--git-ink-08);
+  border-radius: 0.75rem;
+  box-shadow: 0 1.25rem 2.5rem rgba(33, 26, 25, 0.12);
+  z-index: 5;
+}
+
+.git-options li {
+  padding: 0.625rem 1rem;
+  font-family: var(--git-sans);
+  font-size: 1.17vw;
+  line-height: 135%;
+  cursor: pointer;
+}
+
+.git-options li[aria-selected='true'],
+.git-options li:hover {
+  background: var(--git-ink-04);
+}
+
+/* ---------- submit + sent (form-btns) ---------- */
+.git-btns {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem; /* ref gap 1.5rem */
+  margin-top: 1.25rem; /* ref --20 */
+}
+
+.git-btnanim-box {
+  display: flex;
+}
+
+.git-btnanim {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--ct-sans);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ct-btn-text);
-  background: var(--ct-btn);
-  border: 1px solid var(--ct-btn);
-  border-radius: 0;
+  height: 2.75rem; /* ref btn 2.75rem */
+  padding: 0 1.25rem; /* ref --20 */
   cursor: pointer;
-  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  white-space: nowrap;
+  font-family: var(--git-sans);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  line-height: 110%;
+  letter-spacing: 0.06em;
+  color: var(--git-ink);
+  transition: transform 0.6s var(--git-ease) 0.3s;
 }
 
-#contact .ct-btn:hover {
-  background: var(--ct-btn-hover);
-  border-color: var(--ct-btn-hover);
+.git-btn-decor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--git-ink-04);
+  border: 1px solid var(--git-ink-08);
+  border-radius: 62.4375rem;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transition:
+    width 0.6s var(--git-ease) 0.3s,
+    transform 0.6s var(--git-ease) 0.3s,
+    background 0.6s var(--git-ease),
+    border-color 0.6s var(--git-ease);
+  pointer-events: none;
 }
 
-#contact .ct-btn:focus-visible {
-  outline: 2px solid var(--ct-ink);
-  outline-offset: 3px;
+.git-btn-decor::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--git-ink);
+  border-radius: 62.4375rem;
+  transform: scale(0);
+  transition: transform 0.6s var(--git-ease) 0s, background 0.6s var(--git-ease);
 }
 
-@media (max-width: 900px) {
-  .contact-bg .c-leaves {
-    display: none;
+.git-btn-decor svg {
+  width: 0.75rem;
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  transform: rotate(-45deg);
+  transition: transform 0.4s var(--git-ease) 0s, opacity 0.4s var(--git-ease) 0s;
+}
+
+.git-btn-decor svg path {
+  fill: var(--git-cream);
+  transition: transform 0.6s var(--git-ease);
+}
+
+.git-btn-wrap {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.6s var(--git-ease) 0.3s;
+}
+
+.git-btn-text {
+  display: block;
+  transition: transform 0.6s var(--git-ease) 0.3s;
+}
+
+.git-btn-text:nth-child(2) {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  padding-top: 1rem;
+}
+
+@media (hover: hover) {
+  .git-btnanim:hover {
+    transform: translate(1.25rem);
+    transition-delay: 0s;
   }
 
-  .contact-bg .c-window {
-    animation-duration: 45s;
+  .git-btnanim:hover .git-btn-text {
+    transform: translateY(-100%);
+    transition-delay: 0s;
   }
 
-  #contact .ct-title {
-    font-size: 40px;
+  .git-btnanim:hover .git-btn-decor {
+    transform: translate(-1.25rem);
+    transition-delay: 0s;
+    width: 2.75rem;
   }
 
-  #contact .ct-paragraph {
-    max-width: 80vw;
-    font-size: 19px;
+  .git-btnanim:hover .git-btn-decor svg {
+    opacity: 1;
+    transform: rotate(0);
+    transition-delay: 0.5s;
   }
 
-  #contact .ct-btn {
-    width: min(320px, 80vw);
+  .git-btnanim:hover .git-btn-decor::after {
+    transform: scale(1);
+    transition-delay: 0.3s;
+  }
+
+  .git-btnanim:hover .git-btn-wrap {
+    transform: translate(1.25rem);
+    transition-delay: 0s;
   }
 }
 
+/* sent state */
+.git-sent {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2rem; /* ref 2rem */
+  padding: 0 0.75rem;
+  border-radius: 62.4375rem;
+  background: var(--git-accent);
+  color: var(--git-cream);
+  font-family: var(--git-sans);
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transform: scale(0);
+  transform-origin: left;
+  transition: all 0.6s var(--git-ease);
+  pointer-events: none;
+}
+
+.git-sent svg {
+  width: 0.875rem;
+}
+
+.git-btns.sent .git-sent {
+  transform: scale(1);
+}
+
+/* ---------- phone (<=767px): reference Nabilissa mobile layout ----------
+   heading -> hairline -> form -> hairline -> contact (2 columns)
+   px values from a 386px phone, written as vw (px / 386 * 100). */
+@media (max-width: 767px) {
+  .git-contact {
+    --git-bg: #f1f1f1;
+    background: var(--git-bg);
+    color: var(--git-ink);
+    padding: 0 4vw 10vw; /* 4vw side gutter, 10vw bottom */
+  }
+
+  .git-box {
+    max-width: none;
+  }
+
+  /* ---- heading ---- */
+  .git-head {
+    display: block;
+    position: relative;
+    padding-bottom: 5vw; /* space above the hairline */
+  }
+
+  .git-title {
+    padding-left: 2vw; /* heading starts at ~6vw */
+  }
+
+  .git-h1-thin,
+  .git-h1-book {
+    font-size: 17vw; /* ~65px @386 */
+    line-height: 0.9; /* line pitch ~59px */
+    letter-spacing: -0.08em;
+  }
+
+  .git-shine {
+    --base: #946854; /* ref terracotta base (sampled from live page) */
+    padding-right: 0.3125rem;
+  }
+
+  .git-head::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: #d0d0d0; /* hairline */
+  }
+
+  /* ---- body: form first, contact second ---- */
+  .git-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 8vw; /* space below the heading hairline */
+  }
+
+  .git-form {
+    order: 1;
+    margin-bottom: 12vw; /* space before the contact hairline */
+  }
+
+  .git-body .git-contact {
+    order: 2;
+    position: relative;
+    margin-top: 0;
+    padding-top: 8vw; /* space below the contact hairline */
+  }
+
+  .git-body .git-contact::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: #d0d0d0;
+  }
+
+  /* ---- fields ---- */
+  .git-fields {
+    gap: 7.5vw; /* ~29px between field bottom border and next label */
+  }
+
+  .git-field {
+    height: 14.77vw; /* ~57px field height incl border */
+  }
+
+  .git-label {
+    font-size: 3.9vw; /* ~15px */
+    font-weight: 300;
+    transform: translateY(4.4vw);
+  }
+
+  .git-label.active {
+    font-size: 2.6vw; /* shrinks on focus / when filled */
+    transform: translateY(0);
+  }
+
+  .git-input,
+  .git-select {
+    height: 14.77vw;
+    padding-top: 1.5vw;
+    font-size: 3.9vw;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(0, 0, 0, 0.2);
+    font-weight: 300;
+  }
+
+  .git-textarea {
+    min-height: 23.3vw; /* ~90px label->border */
+    padding-top: 6.5vw;
+    font-size: 3.9vw;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(0, 0, 0, 0.2);
+    font-weight: 300;
+  }
+
+  /* purpose dropdown same as fields, chevron on the right */
+  .git-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .git-select-value {
+    font-size: 3.9vw;
+    font-weight: 300;
+  }
+
+  .git-select-value.active {
+    font-size: 2.6vw;
+    transform: translateY(-0.5vw);
+  }
+
+  .git-chevron {
+    width: 5.18vw; /* 20px */
+    height: 5.18vw;
+  }
+
+  .git-options {
+    top: calc(100% - 1vw);
+  }
+
+  .git-options li {
+    font-size: 3.9vw;
+  }
+
+  /* ---- submit button ---- */
+  .git-btns {
+    gap: 4vw;
+    margin-top: 5.6vw; /* ~22px after Message border */
+  }
+
+  .git-btnanim {
+    width: 22.8vw; /* ~88px */
+    height: 11.3vw; /* ~44px */
+    padding: 0;
+    font-size: 3.37vw; /* ~13px */
+  }
+
+  .git-btn-decor {
+    background: #e9e9e9; /* light grey, slightly darker than bg */
+    border-color: rgba(0, 0, 0, 0.08);
+  }
+
+  .git-btn-text {
+    font-size: 3.37vw;
+  }
+
+  .git-sent {
+    height: 8vw;
+    font-size: 3.37vw;
+    padding: 0 3vw;
+  }
+
+  /* ---- contact grid: 2 columns (inner list, not the section) ---- */
+  .git-body .git-contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); /* right col starts ~66% */
+    align-items: start;
+  }
+
+  .git-contact-phone,
+  .git-contact-mail,
+  .git-contact-offices {
+    grid-column: 1;
+    margin-bottom: 20vw; /* ~78px vertical pitch in left column */
+  }
+
+  .git-contact-offices {
+    margin-bottom: 0;
+  }
+
+  .git-contact-socials {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    gap: 0; /* tight stack */
+    margin-bottom: 0;
+  }
+
+  .git-contact-socials a {
+    line-height: 1.5; /* ~24px line pitch at 16px */
+  }
+
+  .git-contact-title {
+    font-size: 3.9vw; /* ~15px light */
+    font-weight: 300;
+    margin-bottom: 2vw; /* ~8px label->value */
+  }
+
+  .git-contact .git-bold {
+    font-size: 4.15vw; /* ~16px bold */
+    font-weight: 500;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .git-whatsapp {
+    font-size: 3.9vw;
+    font-weight: 300;
+    opacity: 0.6;
+  }
+
+  /* phone number stays on one line; "(whatsapp)" hidden on phone only */
+  .git-contact-phone .git-bold {
+    white-space: nowrap;
+  }
+
+  .git-contact .git-whatsapp {
+    display: none !important;
+  }
+
+  .git-link-text:nth-child(2) {
+    display: none; /* ref: no roll on touch */
+  }
+}
+
+/* ---------- reduced motion: no shine, no roll-over movement ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .contact-bg .c-window,
-  .contact-bg .c-leaves {
+  .git-shine:hover {
     animation: none;
   }
 
-  #contact .ct-word,
-  #contact [data-ct-fade] {
-    opacity: 1;
+  .git-link-text,
+  .git-btn-text,
+  .git-btn-wrap,
+  .git-btn-decor,
+  .git-btnanim {
+    transition: none;
+  }
+
+  .git-btnanim:hover,
+  .git-btnanim:hover .git-btn-text,
+  .git-btnanim:hover .git-btn-decor,
+  .git-btnanim:hover .git-btn-wrap,
+  .git-link:hover .git-link-text {
     transform: none;
   }
 }
