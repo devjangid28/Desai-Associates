@@ -1,0 +1,325 @@
+.partnership {
+  --partnership-bg: #3a2f2a;
+  --partnership-cream: #f3ede4;
+  --partnership-meta: #cfc7bd;
+  --partnership-line: rgba(255, 255, 255, 0.22);
+  --partnership-diag: rgba(255, 255, 255, 0.16);
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 720px;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--partnership-bg);
+  color: var(--partnership-cream);
+}
+
+.partnership-w {
+  position: relative;
+  z-index: 2;
+}
+
+.partnership-s {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-flow: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 720px;
+}
+
+.partnership-s_t {
+  flex: none;
+  height: 16vh;
+}
+
+.partnership-s_c {
+  flex: 1;
+  display: flex;
+}
+
+.partnership-s_c > .grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  column-gap: 0;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.partnership-s_title,
+.partnership-s_desc {
+  display: flex;
+  flex-flow: column;
+}
+
+.partnership-s_title .h2,
+.partnership-s_desc .h2 {
+  font-size: clamp(28px, 3.1vw, 60px);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+  color: var(--partnership-cream);
+}
+
+.partnership-s_desc .h2 {
+  max-width: 46vw;
+  max-width: 880px;
+}
+
+.partnership-s_b {
+  flex: none;
+  height: 12vh;
+}
+
+/* ---- button ---- */
+.partnership .btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--partnership-cream);
+}
+
+.partnership .btn_label {
+  position: relative;
+  z-index: 1;
+}
+
+.partnership .nav-item {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  overflow: clip;
+}
+
+.partnership .nav-item_label {
+  position: relative;
+}
+
+.partnership .nav-item_label_text {
+  display: inline-flex;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.partnership .nav-item_label_text.is-2 {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+.partnership .nav-char {
+  display: inline-block;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--i) * 0.015s);
+  opacity: 1;
+}
+
+.partnership .btn:hover .nav-item_label_text:not(.is-2) .nav-char,
+.partnership .btn:focus-within .nav-item_label_text:not(.is-2) .nav-char {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.partnership .btn:hover .nav-item_label_text.is-2 .nav-char,
+.partnership .btn:focus-within .nav-item_label_text.is-2 .nav-char {
+  transform: translateY(0%);
+  opacity: 1;
+}
+
+.partnership .btn_ico {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+}
+
+.partnership .btn-dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.partnership .btn:hover .btn-dot,
+.partnership .btn:focus-within .btn-dot {
+  transform: scale(1.6);
+}
+
+.partnership .btn_line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.5);
+  transform-origin: left;
+  transform: scaleX(1);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.partnership .btn:hover .btn_line,
+.partnership .btn:focus-within .btn_line {
+  transform: scaleX(0.5) scaleY(2);
+}
+
+.partnership .btn_link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  outline-offset: 4px;
+}
+
+.partnership .btn:focus-within .btn_link {
+  outline: 2px solid currentColor;
+}
+
+/* ---- background / lines ---- */
+.partnership .w_bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.partnership .w_bg_line {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.partnership .line-t-b {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--partnership-line);
+}
+
+.partnership .line-lb-rt {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(to top right, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0) calc(100% - 1px), var(--partnership-diag) calc(100% - 1px), var(--partnership-diag) 100%);
+}
+
+.smart-bg-cms {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.smart-bg-card {
+  position: absolute;
+  inset: 0;
+}
+
+.img-or-video {
+  position: absolute;
+  inset: 0;
+}
+
+.img-w[data-parallax='w'] {
+  position: absolute;
+  inset: -9% 0;
+  overflow: hidden;
+}
+
+.img-w[data-parallax='w'] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  will-change: transform;
+}
+
+.smart-bg-card_c {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  padding: 0 10px 24px;
+}
+
+.smart-bg-card_info {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.partnership-tag {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 24px;
+  text-decoration: none;
+  color: var(--partnership-cream);
+  pointer-events: auto;
+}
+
+.partnership-tag__index {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--partnership-cream);
+}
+
+.partnership-tag__col {
+  display: flex;
+  flex-flow: column;
+  gap: 4px;
+}
+
+.partnership-tag__col .l1 {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--partnership-cream);
+}
+
+.partnership-tag__meta {
+  font-size: 14px;
+  color: var(--partnership-meta);
+}
+
+.img-over-grad {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.78) 45%, rgba(0, 0, 0, 0.62) 100%);
+}
+
+@media (max-width: 991px) {
+  .partnership-s_c > .grid {
+    grid-template-columns: 1fr;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .partnership-s_title .h2,
+  .partnership-s_desc .h2 {
+    font-size: clamp(26px, 7vw, 36px);
+  }
+
+  .partnership-s_desc .h2 {
+    max-width: 100%;
+  }
+
+  .partnership .line-lb-rt {
+    display: none;
+  }
+
+  .partnership .line-t-b {
+    display: none;
+  }
+}

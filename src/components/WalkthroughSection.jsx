@@ -66,7 +66,11 @@ export default function WalkthroughSection() {
       debugFields: debugFieldsRef.current,
     })
     controller.init()
-    return () => controller.dispose()
+    window.__wtController = controller
+    return () => {
+      if (window.__wtController === controller) delete window.__wtController
+      controller.dispose()
+    }
   }, [])
 
   const handleSkip = (e) => {

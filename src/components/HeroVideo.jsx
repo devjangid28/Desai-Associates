@@ -208,6 +208,8 @@ export default function HeroVideo({
                 <div className="hero-s_title">
                   <div className="hero-s_title_">
                     <h1
+                      id="home-title"
+                      tabIndex={-1}
                       className="h1 text-dark hero__title"
                       data-prevent-flicker=""
                       data-scroll-reveal="h"

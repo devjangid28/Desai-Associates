@@ -31,6 +31,7 @@ export default function Preloader({
   pageRef,
   onComplete,
   short = false,
+  skip = false,
 }) {
   const rootRef = useRef(null)
 
@@ -128,9 +129,10 @@ export default function Preloader({
     }
 
     // ---------- short (returning visitor) variant ----------
-    if (short) {
-      if (page) gsap.fromTo(page, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: 'Out' })
+    if (short || skip) {
+      if (page && !skip) gsap.fromTo(page, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: 'Out' })
       gsap.set(root, { display: 'none' })
+      unlockScroll()
       onComplete?.()
       return
     }
@@ -160,6 +162,31 @@ export default function Preloader({
         overwrite: true,
       })
     }
+
+    let finished = false
+    const complete = () => {
+      if (finished) return
+      finished = true
+      clearInterval(failsafe)
+      gsap.set(root, { display: 'none' })
+      if (page) gsap.set(page, { clearProps: 'scale,transformOrigin' })
+      unlockScroll()
+      onComplete?.()
+    }
+
+    let lastPct = -1
+    let lastChangeAt = performance.now()
+    const failsafe = setInterval(() => {
+      if (finished) return
+      let v = -1
+      if (percent) v = parseInt(percent.textContent, 10)
+      if (v === lastPct) {
+        if (performance.now() - lastChangeAt > 3500) complete()
+      } else {
+        lastPct = v
+        lastChangeAt = performance.now()
+      }
+    }, 500)
 
     const intro = gsap.timeline()
       .add(() => flipTo('p2', 'p2', true))
@@ -210,19 +237,15 @@ export default function Preloader({
         { scale: 1, translateZ: 10, duration: 1.5 * DUR_L, ease: 'InOut' },
         '<',
       )
-      .add(() => {
-        gsap.set(root, { display: 'none' })
-        if (page) gsap.set(page, { clearProps: 'scale,transformOrigin' })
-        unlockScroll()
-        onComplete?.()
-      })
+      .add(complete)
 
     return () => {
       intro.kill()
       counter.kill()
+      clearInterval(failsafe)
       unlockScroll()
     }
-  }, [short, onComplete, pageRef])
+  }, [short, skip, onComplete, pageRef])
 
   return (
     <div className="preloader" data-preloader ref={rootRef} aria-hidden="true">

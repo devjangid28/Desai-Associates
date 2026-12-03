@@ -965,11 +965,21 @@ export class WalkthroughController {
     return clamp((window.scrollY - this.pinTop) / range, 0, 1)
   }
 
+  suspend() {
+    this.suspended = true
+  }
+
+  resume() {
+    this.suspended = false
+    this._lastTime = performance.now()
+  }
+
   startLoop() {
     this._lastTime = performance.now()
     const loop = (time) => {
       if (this.cancelled) return
       this._raf = requestAnimationFrame(loop)
+      if (this.suspended) return
       const dt = Math.min(0.05, (time - this._lastTime) / 1000)
       this._lastTime = time
 

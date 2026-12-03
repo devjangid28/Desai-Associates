@@ -34,6 +34,11 @@
 }
 .demo-header__logo {
   color: var(--cream);
+  cursor: pointer;
+}
+
+.demo-header__logo:focus {
+  outline: none;
 }
 .demo-header__logo .brand-logo {
   font-size: 14px;
@@ -49,8 +54,102 @@
   color: var(--cream-50);
 }
 
+.demo-header__link {
+  font: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  line-height: inherit;
+}
+
+.demo-header__link[aria-current='page'] {
+  color: var(--cream);
+}
+
+.demo-header.theme-light {
+  color: var(--ink);
+}
+
+.demo-header.theme-light .demo-header__logo {
+  color: var(--ink);
+}
+
+.demo-header.theme-light .demo-header__nav {
+  color: var(--ink-50);
+}
+
+.demo-header.theme-light .demo-header__link[aria-current='page'] {
+  color: var(--ink);
+}
+
 @media (max-width: 991px) {
   .demo-header {
     padding: var(--u24);
   }
+}
+
+.page-freeze {
+  will-change: auto;
+  transform: none;
+}
+
+/* ---- tr- page-change transition ---- */
+::view-transition-old(root) {
+  animation: tr-shrink 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 2;
+}
+
+::view-transition-new(root) {
+  animation: none;
+  z-index: 1;
+}
+
+::view-transition-group(root),
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+@keyframes tr-shrink {
+  0% { clip-path: inset(0 0); }
+  15% { clip-path: inset(11% 9%); }
+  30% { clip-path: inset(29% 25%); }
+  45% { clip-path: inset(38% 33.5%); }
+  60% { clip-path: inset(44% 39%); }
+  75% { clip-path: inset(46.25% 42.5%); }
+  100% { clip-path: inset(50% 50%); }
+}
+
+.demo-header {
+  view-transition-name: tr-header;
+}
+
+::view-transition-old(tr-header),
+::view-transition-new(tr-header) {
+  animation: none;
+}
+
+.tr-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  will-change: clip-path;
+}
+
+html.tr-running .ab-shadow {
+  animation-play-state: paused;
+  filter: none;
+}
+
+html.tr-running .demo-header {
+  mix-blend-mode: normal;
+}
+
+html.tr-running ::view-transition-old(root),
+html.tr-running ::view-transition-new(root) {
+  will-change: clip-path;
 }

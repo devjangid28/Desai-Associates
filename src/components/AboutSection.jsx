@@ -8,6 +8,7 @@ import './AboutSection.css'
 gsap.registerPlugin(ScrollTrigger)
 
 export default function AboutSection({
+  id = 'about',
   image = '/images/project-s-1.webp',
   imageSrcset = [
     { w: 500, src: '/images/project-s-1-500.webp' },
@@ -52,7 +53,7 @@ export default function AboutSection({
   const srcset = imageSrcset.map((s) => `${s.src} ${s.w}w`).join(', ')
 
   return (
-    <section id="about" className="section about theme-dark" ref={sectionRef}>
+    <section id={id} className="section about theme-dark" ref={sectionRef}>
       <div className="container">
         <div className="about-w">
           <div className="about-s">
