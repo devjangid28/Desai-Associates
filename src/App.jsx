@@ -12,6 +12,9 @@ import WhatWeDo from './components/WhatWeDo.jsx'
 import Partnership from './components/Partnership.jsx'
 import CtaSection from './components/CtaSection.jsx'
 import ProjectsHero from './components/ProjectsHero.jsx'
+import ProjectsList from './components/ProjectsList.jsx'
+import ProjectsCta from './components/ProjectsCta.jsx'
+import ContactPage from './components/ContactPage.jsx'
 import {
   currentRoute,
   eatHashGuard,
@@ -92,11 +95,17 @@ export default function App() {
   const [desktop, setDesktop] = useState(desktopMatches)
   const showAbout = desktop && route === 'about'
   const showProjects = desktop && route === 'projects'
+  const showContact = desktop && route === 'contact'
 
   const onRouteEntered = useCallback((r) => {
-    const titles = { home: 'Desai Associates', about: 'About us | Desai Associates', projects: 'Projects | Desai Associates' }
+    const titles = {
+      home: 'Desai Associates',
+      about: 'About us | Desai Associates',
+      projects: 'Projects | Desai Associates',
+      contact: 'Contact | Desai Associates',
+    }
     document.title = titles[r] || titles.home
-    const heading = document.getElementById(r === 'about' ? 'ab-title' : r === 'projects' ? 'pr-title' : 'home-title')
+    const heading = document.getElementById(r === 'about' ? 'ab-title' : r === 'projects' ? 'pr-title' : r === 'contact' ? 'ct-title' : 'home-title')
     heading?.focus?.()
   }, [])
 
@@ -172,9 +181,19 @@ export default function App() {
     go('projects')
   }, [desktop, go])
 
+  const handleContactNav = useCallback((e) => {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault()
+    if (isTransitionBusy()) return
+    if (!desktop || !window.matchMedia?.(DESKTOP_MQ)?.matches) {
+      scrollToSelector('#contact')
+      return
+    }
+    go('contact')
+  }, [desktop, go])
+
   const handleHomeNav = useCallback(() => {
     if (isTransitionBusy()) return
-    if (routeRef.current === 'about' || routeRef.current === 'projects') {
+    if (routeRef.current === 'about' || routeRef.current === 'projects' || routeRef.current === 'contact') {
       navigateToRoute('home')
     } else {
       scrollToTop()
@@ -231,7 +250,12 @@ export default function App() {
   useEffect(() => {
     if (!loaded) return
     const r = routeRef.current
-    const titles = { home: 'Desai Associates', about: 'About us | Desai Associates', projects: 'Projects | Desai Associates' }
+    const titles = {
+      home: 'Desai Associates',
+      about: 'About us | Desai Associates',
+      projects: 'Projects | Desai Associates',
+      contact: 'Contact | Desai Associates',
+    }
     document.title = titles[r] || titles.home
   }, [loaded])
 
@@ -242,17 +266,20 @@ export default function App() {
     if (loaded && route === 'projects' && showProjects) {
       requestAnimationFrame(() => document.getElementById('pr-title')?.focus())
     }
-  }, [loaded, route, showAbout, showProjects])
+    if (loaded && route === 'contact' && showContact) {
+      requestAnimationFrame(() => document.getElementById('ct-title')?.focus())
+    }
+  }, [loaded, route, showAbout, showProjects, showContact])
 
   useEffect(() => {
-    const bg = showAbout ? '#b9b5af' : showProjects ? '#f9f4ee' : ''
+    const bg = showAbout ? '#b9b5af' : showProjects || showContact ? '#f9f4ee' : ''
     document.documentElement.style.backgroundColor = bg
     document.body.style.backgroundColor = bg
     return () => {
       document.documentElement.style.backgroundColor = ''
       document.body.style.backgroundColor = ''
     }
-  }, [showAbout, showProjects])
+  }, [showAbout, showProjects, showContact])
 
   useEffect(() => {
     if (!showAbout) return
@@ -288,8 +315,8 @@ export default function App() {
         shadowVideo="/videos/shadow_leaves.webm"
       />
 
-      <div className={`page${showAbout || showProjects ? ' page-freeze' : ''}`} ref={pageRef} aria-hidden={!loaded}>
-        <header className={`demo-header${showAbout || showProjects ? ' theme-light' : ''}`}>
+      <div className={`page${showAbout || showProjects || showContact ? ' page-freeze' : ''}`} ref={pageRef} aria-hidden={!loaded}>
+        <header className={`demo-header${showAbout || showProjects || showContact ? ' theme-light' : ''}`}>
           <div
             className="demo-header__logo"
             role="link"
@@ -322,11 +349,18 @@ export default function App() {
             >
               Projects
             </button>
-            <span>Contact</span>
+            <button
+              type="button"
+              className="demo-header__link"
+              aria-current={showContact ? 'page' : undefined}
+              onClick={handleContactNav}
+            >
+              Contact
+            </button>
           </nav>
         </header>
 
-        <div id="app-home" className="page-home" hidden={showAbout || showProjects}>
+        <div id="app-home" className="page-home" hidden={showAbout || showProjects || showContact}>
           <section className="demo-hero">
             <HeroVideo ready={loaded} />
           </section>
@@ -377,12 +411,30 @@ export default function App() {
         </div>
 
         <div id="app-projects" className="page-projects" hidden={!showProjects}>
-          <SectionBoundary>
-            <ProjectsHero />
-          </SectionBoundary>
-          <SectionBoundary>
-            <SiteFooter />
-          </SectionBoundary>
+          {showProjects && (
+            <>
+              <SectionBoundary>
+                <ProjectsHero />
+              </SectionBoundary>
+              <SectionBoundary>
+                <ProjectsList />
+              </SectionBoundary>
+              <SectionBoundary>
+                <ProjectsCta />
+              </SectionBoundary>
+              <SectionBoundary>
+                <SiteFooter />
+              </SectionBoundary>
+            </>
+          )}
+        </div>
+
+        <div id="app-contact" className="page-contact" hidden={!showContact}>
+          {showContact && (
+            <SectionBoundary>
+              <ContactPage />
+            </SectionBoundary>
+          )}
         </div>
       </div>
     </>

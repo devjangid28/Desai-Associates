@@ -1,0 +1,346 @@
+.contact-page {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background-color: var(--cream);
+  color: #1f1b18;
+  isolation: isolate;
+}
+
+/* ---- background ---- */
+.cp-video {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+}
+
+.cp-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cp-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.cp-line-v {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(31, 27, 24, 0.18);
+}
+
+.cp-line-diag {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to top right, transparent calc(100% - 1px), rgba(31, 27, 24, 0.18) calc(100% - 1px));
+}
+
+.cp-line-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(31, 27, 24, 0.18);
+}
+
+.cp-line-diag-mob {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  bottom: 0;
+  background: linear-gradient(to top right, transparent calc(100% - 1px), rgba(31, 27, 24, 0.18) calc(100% - 1px));
+}
+
+/* ---- left half ---- */
+.cp-label {
+  position: absolute;
+  left: 0.5vw;
+  top: 20%;
+  z-index: 2;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1f1b18;
+  pointer-events: none;
+}
+
+.cp-title {
+  position: absolute;
+  left: 0.5vw;
+  top: 47%;
+  z-index: 2;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(30px, 2.4vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #1f1b18;
+  pointer-events: none;
+}
+
+.cp-title-line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* ---- right half ---- */
+.cp-write {
+  position: absolute;
+  left: 67%;
+  top: 47%;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(30px, 2.4vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+
+.cp-write-label {
+  display: block;
+  color: #a8a49e;
+}
+
+.cp-mail {
+  display: block;
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  color: #1f1b18;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.cp-mail::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: #1f1b18;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.cp-mail:hover::after,
+.cp-mail:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.cp-desc {
+  position: absolute;
+  left: 67%;
+  top: 77%;
+  z-index: 2;
+  width: min(440px, 30vw);
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  color: #1f1b18;
+  pointer-events: none;
+}
+
+/* ---- button ---- */
+.cp-btn {
+  position: absolute;
+  left: 67%;
+  top: 90%;
+  z-index: 2;
+  width: 190px;
+}
+
+.contact-page .btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 0;
+  color: #1f1b18;
+  --label-c: #1f1b18;
+  transition: padding 0.8s var(--ease-out);
+}
+
+.contact-page .btn:hover {
+  --label-c: #f9f4ee;
+  padding-left: 12px;
+  padding-right: 8px;
+}
+
+.contact-page .btn_label {
+  position: relative;
+  z-index: 1;
+}
+
+.contact-page .nav-item {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  overflow: clip;
+}
+
+.contact-page .nav-item_label {
+  position: relative;
+}
+
+.contact-page .nav-item_label_text {
+  display: block;
+  color: var(--label-c);
+  transition: color 0.8s var(--ease-out), transform 0.8s var(--ease-out), opacity 0.8s var(--ease-out);
+}
+
+.contact-page .nav-item_label_text.is-2 {
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.contact-page .btn:hover .nav-item_label_text {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.contact-page .btn:hover .nav-item_label_text.is-2 {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.contact-page .nav-item_label_text .l1 {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.contact-page .btn_ico {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--label-c);
+  transition: color 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+}
+
+.contact-page .btn:hover .btn_ico {
+  transform: translate(2px, -2px);
+}
+
+.contact-page .cp-btn-dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.contact-page .btn_line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  height: 1px;
+  background: #1f1b18;
+  transition: height 0.8s var(--ease-out);
+}
+
+.contact-page .btn:hover .btn_line {
+  height: 100%;
+}
+
+.contact-page .btn_link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  outline-offset: 4px;
+}
+
+.contact-page .btn:focus-within .btn_link {
+  outline: 2px solid currentColor;
+}
+
+/* ---- mobile ---- */
+@media (max-width: 767px) {
+  .contact-page {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow-x: hidden;
+    overflow-y: visible;
+    display: flex;
+    flex-flow: column;
+    gap: 32px;
+    padding: 96px 20px 48px;
+  }
+
+  .cp-label,
+  .cp-title,
+  .cp-write,
+  .cp-desc,
+  .cp-btn {
+    position: static;
+    width: auto;
+    pointer-events: auto;
+  }
+
+  .cp-label {
+    font-size: 11px;
+  }
+
+  .cp-title {
+    font-size: clamp(28px, 7.5vw, 40px);
+  }
+
+  .cp-title-line {
+    white-space: normal;
+  }
+
+  .cp-write {
+    font-size: clamp(24px, 6.5vw, 36px);
+  }
+
+  .cp-mail {
+    margin-top: 4px;
+  }
+
+  .cp-desc {
+    font-size: 14px;
+  }
+
+  .cp-btn {
+    margin-top: 8px;
+  }
+}

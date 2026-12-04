@@ -28,6 +28,7 @@ export const currentRoute = () => {
   const h = window.location.hash
   if (h === '#/about') return 'about'
   if (h === '#/projects') return 'projects'
+  if (h === '#/contact') return 'contact'
   return 'home'
 }
 
@@ -113,6 +114,7 @@ function releaseLayer(el) {
   el.style.overflow = ''
   el.style.contain = ''
   el.style.willChange = ''
+  el.style.clipPath = ''
 }
 
 function enableFor(rootEl) {
@@ -129,11 +131,13 @@ const PAGE_EL = {
   home: 'app-home',
   about: 'app-about',
   projects: 'app-projects',
+  contact: 'app-contact',
 }
 
 const routeFromId = (id) => {
   if (id === 'app-about') return 'about'
   if (id === 'app-projects') return 'projects'
+  if (id === 'app-contact') return 'contact'
   return 'home'
 }
 
@@ -181,6 +185,7 @@ export function runPageTransition(to, applyUpdate, { after } = {}) {
   const cleanup = () => {
     if (cleaned) return
     cleaned = true
+    if (safetyTimer) clearTimeout(safetyTimer)
     transitionBusy = false
     outgoing.hidden = true
     releaseLayer(outgoing)
@@ -188,15 +193,21 @@ export function runPageTransition(to, applyUpdate, { after } = {}) {
     if (to === 'home') resumeMedia()
     enableFor(incoming)
     lockUI(false)
-    ScrollTrigger.refresh()
     try {
       window.dispatchEvent(new CustomEvent('tr-live-end', { detail: { from, to } }))
     } catch { /* noop */ }
     requestAnimationFrame(() => after?.())
+    try {
+      ScrollTrigger.refresh()
+    } catch { /* noop */ }
   }
 
   // synchronous DOM swap + layer setup before the first paint
-  applyUpdate?.()
+  try {
+    applyUpdate?.()
+  } catch (e) {
+    console.error('[PageTransition] applyUpdate failed', e)
+  }
   outgoing.hidden = false
   incoming.hidden = false
   setupLayer(outgoing, 2)
@@ -207,7 +218,12 @@ export function runPageTransition(to, applyUpdate, { after } = {}) {
   } catch { /* noop */ }
 
   const tl = gsap.timeline({ onComplete: cleanup })
+  tl.eventCallback('onInterrupt', cleanup)
   tl.call(suspendMedia, undefined, 0.05)
+
+  // always start from a clean, fully-visible frame so the clip animation
+  // visibly plays on every navigation, including repeat visits
+  gsap.set(outgoing, { clipPath: 'inset(0 0)' })
 
   let t = 0
   for (let i = 0; i < CLIP_STEPS.length; i++) {
@@ -217,6 +233,9 @@ export function runPageTransition(to, applyUpdate, { after } = {}) {
     tl.to(outgoing, { clipPath: clip, duration: dur || 0.25, ease }, t)
     t += dur
   }
+
+  // safety: never allow a stuck transition to block future navigation
+  const safetyTimer = setTimeout(cleanup, 3000)
 
   return Promise.resolve(true)
 }
