@@ -307,6 +307,10 @@ video {
   opacity: 0.05;
   background-image: url('/images/line_lb-rt_light.svg');
 }
+.line-lt-rb {
+  opacity: 0.1;
+  background-image: url('/images/line_lt-rb_dark.svg');
+}
 
 /* --- section background textures --- */
 .w_bg {

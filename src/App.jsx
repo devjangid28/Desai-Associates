@@ -10,6 +10,8 @@ import AboutHero from './components/AboutHero.jsx'
 import AboutValues from './components/AboutValues.jsx'
 import WhatWeDo from './components/WhatWeDo.jsx'
 import Partnership from './components/Partnership.jsx'
+import CtaSection from './components/CtaSection.jsx'
+import ProjectsHero from './components/ProjectsHero.jsx'
 import {
   currentRoute,
   eatHashGuard,
@@ -89,10 +91,12 @@ export default function App() {
   routeRef.current = route
   const [desktop, setDesktop] = useState(desktopMatches)
   const showAbout = desktop && route === 'about'
+  const showProjects = desktop && route === 'projects'
 
   const onRouteEntered = useCallback((r) => {
-    document.title = r === 'about' ? 'About us | Desai Associates' : 'Desai Associates'
-    const heading = document.getElementById(r === 'about' ? 'ab-title' : 'home-title')
+    const titles = { home: 'Desai Associates', about: 'About us | Desai Associates', projects: 'Projects | Desai Associates' }
+    document.title = titles[r] || titles.home
+    const heading = document.getElementById(r === 'about' ? 'ab-title' : r === 'projects' ? 'pr-title' : 'home-title')
     heading?.focus?.()
   }, [])
 
@@ -113,6 +117,7 @@ export default function App() {
       const next = currentRoute()
       if (next === routeRef.current) return
       runPageTransition(
+        next,
         () => {
           window.scrollTo(0, 0)
           const lenis = window.__lenis
@@ -133,13 +138,14 @@ export default function App() {
       return
     }
     runPageTransition(
+      r,
       () => {
         window.scrollTo(0, 0)
         const lenis = window.__lenis
         if (lenis?.scrollTo) lenis.scrollTo(0, { immediate: true, force: true })
         suppressNextHashChange()
         flushSync(() => setRoute(r))
-        const targetHash = r === 'about' ? '#/about' : ''
+        const targetHash = r === 'home' ? '' : `#/${r}`
         if (window.location.hash !== targetHash) window.location.hash = targetHash
       },
       { after: () => onRouteEntered(r) },
@@ -150,15 +156,25 @@ export default function App() {
     if (e && typeof e.preventDefault === 'function') e.preventDefault()
     if (isTransitionBusy()) return
     if (!desktop || !window.matchMedia?.(DESKTOP_MQ)?.matches) {
-      runPageTransition(null, { after: () => scrollToSelector('#about') })
+      scrollToSelector('#about')
       return
     }
     go('about')
   }, [desktop, go])
 
+  const handleProjectsNav = useCallback((e) => {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault()
+    if (isTransitionBusy()) return
+    if (!desktop || !window.matchMedia?.(DESKTOP_MQ)?.matches) {
+      scrollToSelector('.prj-section')
+      return
+    }
+    go('projects')
+  }, [desktop, go])
+
   const handleHomeNav = useCallback(() => {
     if (isTransitionBusy()) return
-    if (routeRef.current === 'about') {
+    if (routeRef.current === 'about' || routeRef.current === 'projects') {
       navigateToRoute('home')
     } else {
       scrollToTop()
@@ -214,24 +230,29 @@ export default function App() {
 
   useEffect(() => {
     if (!loaded) return
-    document.title = routeRef.current === 'about' ? 'About us | Desai Associates' : 'Desai Associates'
+    const r = routeRef.current
+    const titles = { home: 'Desai Associates', about: 'About us | Desai Associates', projects: 'Projects | Desai Associates' }
+    document.title = titles[r] || titles.home
   }, [loaded])
 
   useEffect(() => {
     if (loaded && route === 'about' && showAbout) {
       requestAnimationFrame(() => document.getElementById('ab-title')?.focus())
     }
-  }, [loaded, route, showAbout])
+    if (loaded && route === 'projects' && showProjects) {
+      requestAnimationFrame(() => document.getElementById('pr-title')?.focus())
+    }
+  }, [loaded, route, showAbout, showProjects])
 
   useEffect(() => {
-    const bg = showAbout ? '#b9b5af' : ''
+    const bg = showAbout ? '#b9b5af' : showProjects ? '#f9f4ee' : ''
     document.documentElement.style.backgroundColor = bg
     document.body.style.backgroundColor = bg
     return () => {
       document.documentElement.style.backgroundColor = ''
       document.body.style.backgroundColor = ''
     }
-  }, [showAbout])
+  }, [showAbout, showProjects])
 
   useEffect(() => {
     if (!showAbout) return
@@ -260,15 +281,15 @@ export default function App() {
         logo={<BrandLogo />}
         pageRef={pageRef}
         short={short}
-        skip={route === 'about'}
+        skip={route !== 'home'}
         onComplete={handleComplete}
         label="Desai Associates"
         image="/images/project-j-3.webp"
         shadowVideo="/videos/shadow_leaves.webm"
       />
 
-      <div className={`page${showAbout ? ' page-freeze' : ''}`} ref={pageRef} aria-hidden={!loaded}>
-        <header className={`demo-header${showAbout ? ' theme-light' : ''}`}>
+      <div className={`page${showAbout || showProjects ? ' page-freeze' : ''}`} ref={pageRef} aria-hidden={!loaded}>
+        <header className={`demo-header${showAbout || showProjects ? ' theme-light' : ''}`}>
           <div
             className="demo-header__logo"
             role="link"
@@ -293,12 +314,19 @@ export default function App() {
             >
               About us
             </button>
-            <span>Projects</span>
+            <button
+              type="button"
+              className="demo-header__link"
+              aria-current={showProjects ? 'page' : undefined}
+              onClick={handleProjectsNav}
+            >
+              Projects
+            </button>
             <span>Contact</span>
           </nav>
         </header>
 
-        <div id="app-home" className="page-home" hidden={showAbout}>
+        <div id="app-home" className="page-home" hidden={showAbout || showProjects}>
           <section className="demo-hero">
             <HeroVideo ready={loaded} />
           </section>
@@ -339,6 +367,18 @@ export default function App() {
           </SectionBoundary>
           <SectionBoundary>
             <Partnership />
+          </SectionBoundary>
+          <SectionBoundary>
+            <CtaSection />
+          </SectionBoundary>
+          <SectionBoundary>
+            <SiteFooter />
+          </SectionBoundary>
+        </div>
+
+        <div id="app-projects" className="page-projects" hidden={!showProjects}>
+          <SectionBoundary>
+            <ProjectsHero />
           </SectionBoundary>
           <SectionBoundary>
             <SiteFooter />

@@ -23,8 +23,13 @@ export const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-export const currentRoute = () =>
-  typeof window !== 'undefined' && window.location.hash === '#/about' ? 'about' : 'home'
+export const currentRoute = () => {
+  if (typeof window === 'undefined') return 'home'
+  const h = window.location.hash
+  if (h === '#/about') return 'about'
+  if (h === '#/projects') return 'projects'
+  return 'home'
+}
 
 export const eatHashGuard = () => {
   const v = suppressHashChange
@@ -51,7 +56,7 @@ export function scrollToSelector(sel, { duration = 1.2 } = {}) {
 }
 
 export function navigateToRoute(route) {
-  const target = route === 'about' ? '#/about' : ''
+  const target = route === 'home' ? '' : `#/${route}`
   if (window.location.hash === target) return
   window.location.hash = target
 }
@@ -120,7 +125,27 @@ function enableFor(rootEl) {
   })
 }
 
-export function runPageTransition(applyUpdate, { after } = {}) {
+const PAGE_EL = {
+  home: 'app-home',
+  about: 'app-about',
+  projects: 'app-projects',
+}
+
+const routeFromId = (id) => {
+  if (id === 'app-about') return 'about'
+  if (id === 'app-projects') return 'projects'
+  return 'home'
+}
+
+const visibleRoute = () => {
+  for (const id of Object.values(PAGE_EL)) {
+    const el = document.getElementById(id)
+    if (el && !el.hidden) return routeFromId(id)
+  }
+  return 'home'
+}
+
+export function runPageTransition(to, applyUpdate, { after } = {}) {
   if (transitionBusy) return Promise.resolve(false)
 
   try {
@@ -128,28 +153,26 @@ export function runPageTransition(applyUpdate, { after } = {}) {
   } catch { /* noop */ }
 
   if (prefersReducedMotion()) {
+    const from = visibleRoute()
     applyUpdate?.()
     transitionBusy = false
     try {
-      window.dispatchEvent(new CustomEvent('tr-live-end', { detail: { from: currentRoute(), to: currentRoute() } }))
+      window.dispatchEvent(new CustomEvent('tr-live-end', { detail: { from, to } }))
     } catch { /* noop */ }
     ScrollTrigger.refresh()
     requestAnimationFrame(() => after?.())
     return Promise.resolve(true)
   }
 
+  const from = visibleRoute()
   const homeEl = document.getElementById('app-home')
-  const aboutEl = document.getElementById('app-about')
-  if (!homeEl || !aboutEl) {
+  const incoming = document.getElementById(PAGE_EL[to] || 'app-home')
+  const outgoing = document.getElementById(PAGE_EL[from] || 'app-home')
+  if (!homeEl || !incoming || !outgoing) {
     applyUpdate?.()
     requestAnimationFrame(() => after?.())
     return Promise.resolve(true)
   }
-
-  const from = homeEl.hidden ? 'about' : 'home'
-  const to = from === 'home' ? 'about' : 'home'
-  const outgoing = to === 'about' ? homeEl : aboutEl
-  const incoming = to === 'about' ? aboutEl : homeEl
 
   transitionBusy = true
   lockUI(true)
