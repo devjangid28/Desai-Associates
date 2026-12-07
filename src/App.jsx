@@ -35,6 +35,7 @@ import InteriorsSection from './components/InteriorsSection.jsx'
 import CollectionSection from './components/CollectionSection.jsx'
 import ContactSection from './components/ContactSection.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
+import MobileHeader from './components/MobileHeader.jsx'
 import DebugOverlay from './lib/debugOverlay.jsx'
 import './App.css'
 
@@ -303,6 +304,8 @@ export default function App() {
   return (
     <>
       {debug && <DebugOverlay />}
+
+      <MobileHeader />
 
       <Preloader
         logo={<BrandLogo />}
