@@ -98,13 +98,25 @@ function resumeMedia() {
   window.__wtController?.resume?.()
 }
 
-function setupLayer(el, z) {
+// Opaque backdrop per page so the collapsing curtain is always visible,
+// even if the page's own content is transparent in the current viewport.
+const PAGE_BG = {
+  home: '#f9f4ee',
+  about: '#b9b5af',
+  projects: '#f9f4ee',
+  contact: '#f9f4ee',
+}
+
+function setupLayer(el, z, route) {
   el.style.position = 'fixed'
   el.style.inset = '0'
   el.style.zIndex = String(z)
   el.style.overflow = 'hidden'
   el.style.contain = 'paint'
   el.style.willChange = z === 2 ? 'clip-path' : ''
+  if (z === 2 && route && PAGE_BG[route]) {
+    el.style.background = PAGE_BG[route]
+  }
 }
 
 function releaseLayer(el) {
@@ -115,6 +127,9 @@ function releaseLayer(el) {
   el.style.contain = ''
   el.style.willChange = ''
   el.style.clipPath = ''
+  el.style.opacity = ''
+  el.style.transform = ''
+  el.style.background = ''
 }
 
 function enableFor(rootEl) {
@@ -149,6 +164,31 @@ const visibleRoute = () => {
   return 'home'
 }
 
+const VEIL_ID = 'tr-veil'
+
+function createVeil(bg) {
+  let veil = document.getElementById(VEIL_ID)
+  if (!veil) {
+    veil = document.createElement('div')
+    veil.id = VEIL_ID
+    const pageEl = document.querySelector('.page') || document.body
+    pageEl.appendChild(veil)
+  }
+  veil.style.position = 'fixed'
+  veil.style.inset = '0'
+  veil.style.zIndex = '15'
+  veil.style.background = bg
+  veil.style.overflow = 'hidden'
+  veil.style.contain = 'paint'
+  veil.style.willChange = 'clip-path'
+  return veil
+}
+
+function removeVeil() {
+  const veil = document.getElementById(VEIL_ID)
+  if (veil) veil.remove()
+}
+
 export function runPageTransition(to, applyUpdate, { after } = {}) {
   if (transitionBusy) return Promise.resolve(false)
 
@@ -156,19 +196,8 @@ export function runPageTransition(to, applyUpdate, { after } = {}) {
     window.__lastPageNavAt = Date.now()
   } catch { /* noop */ }
 
-  if (prefersReducedMotion()) {
-    const from = visibleRoute()
-    applyUpdate?.()
-    transitionBusy = false
-    try {
-      window.dispatchEvent(new CustomEvent('tr-live-end', { detail: { from, to } }))
-    } catch { /* noop */ }
-    ScrollTrigger.refresh()
-    requestAnimationFrame(() => after?.())
-    return Promise.resolve(true)
-  }
-
   const from = visibleRoute()
+  const reduced = prefersReducedMotion()
   const homeEl = document.getElementById('app-home')
   const incoming = document.getElementById(PAGE_EL[to] || 'app-home')
   const outgoing = document.getElementById(PAGE_EL[from] || 'app-home')
@@ -188,7 +217,7 @@ export function runPageTransition(to, applyUpdate, { after } = {}) {
     if (safetyTimer) clearTimeout(safetyTimer)
     transitionBusy = false
     outgoing.hidden = true
-    releaseLayer(outgoing)
+    removeVeil()
     releaseLayer(incoming)
     if (to === 'home') resumeMedia()
     enableFor(incoming)
@@ -202,16 +231,22 @@ export function runPageTransition(to, applyUpdate, { after } = {}) {
     } catch { /* noop */ }
   }
 
-  // synchronous DOM swap + layer setup before the first paint
+  // synchronous DOM swap before the first paint: the old page is hidden
+  // immediately and a lightweight veil covers the swap, so the transition
+  // can never be skipped by heavy page painting
   try {
     applyUpdate?.()
   } catch (e) {
     console.error('[PageTransition] applyUpdate failed', e)
   }
-  outgoing.hidden = false
+  outgoing.hidden = true
   incoming.hidden = false
-  setupLayer(outgoing, 2)
-  setupLayer(incoming, 1)
+  setupLayer(incoming, 1, to)
+
+  const veil = createVeil(PAGE_BG[to] || PAGE_BG.home)
+
+  // force a synchronous paint of the veil so its first frame is correct
+  void veil.offsetWidth
 
   try {
     window.dispatchEvent(new CustomEvent('tr-live', { detail: { from, to } }))
@@ -221,18 +256,30 @@ export function runPageTransition(to, applyUpdate, { after } = {}) {
   tl.eventCallback('onInterrupt', cleanup)
   tl.call(suspendMedia, undefined, 0.05)
 
-  // always start from a clean, fully-visible frame so the clip animation
-  // visibly plays on every navigation, including repeat visits
-  gsap.set(outgoing, { clipPath: 'inset(0 0)' })
+  // always start from a clean, fully-visible frame so the collapse visibly
+  // plays on every navigation, including repeat visits
+  gsap.set(veil, { clipPath: 'inset(0 0)' })
+
+  const steps = reduced
+    ? [['inset(50% 50%)', 0.4]]
+    : CLIP_STEPS
 
   let t = 0
-  for (let i = 0; i < CLIP_STEPS.length; i++) {
-    const [clip, dur] = CLIP_STEPS[i]
-    const isLast = i === CLIP_STEPS.length - 1
+  for (let i = 0; i < steps.length; i++) {
+    const [clip, dur] = steps[i]
+    const isLast = i === steps.length - 1
     const ease = isLast ? 'power1.in' : 'none'
-    tl.to(outgoing, { clipPath: clip, duration: dur || 0.25, ease }, t)
+    tl.to(veil, { clipPath: clip, duration: dur || 0.25, ease }, t)
     t += dur
   }
+
+  // entrance: the incoming page fades up as the veil collapses away
+  tl.fromTo(
+    incoming,
+    { opacity: 0.35, y: 24 },
+    { opacity: 1, y: 0, duration: reduced ? 0.4 : 0.7, ease: 'power2.out' },
+    reduced ? 0 : 0.2,
+  )
 
   // safety: never allow a stuck transition to block future navigation
   const safetyTimer = setTimeout(cleanup, 3000)
