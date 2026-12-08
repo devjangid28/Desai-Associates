@@ -149,15 +149,28 @@ const PAGE_EL = {
   contact: 'app-contact',
 }
 
+const MOBILE_MQ = '(max-width: 767px)'
+
+const isMobileViewport = () =>
+  typeof window !== 'undefined' && !!window.matchMedia?.(MOBILE_MQ)?.matches
+
+const resolvePageElId = (to) => {
+  if (to === 'about' && isMobileViewport()) return 'app-about-mobile'
+  return PAGE_EL[to] || 'app-home'
+}
+
 const routeFromId = (id) => {
-  if (id === 'app-about') return 'about'
+  if (id === 'app-about' || id === 'app-about-mobile') return 'about'
   if (id === 'app-projects') return 'projects'
   if (id === 'app-contact') return 'contact'
   return 'home'
 }
 
 const visibleRoute = () => {
-  for (const id of Object.values(PAGE_EL)) {
+  const ids = isMobileViewport()
+    ? ['app-home', 'app-about-mobile', 'app-projects', 'app-contact', 'app-about']
+    : ['app-home', 'app-about', 'app-projects', 'app-contact']
+  for (const id of ids) {
     const el = document.getElementById(id)
     if (el && !el.hidden) return routeFromId(id)
   }
@@ -199,8 +212,8 @@ export function runPageTransition(to, applyUpdate, { after } = {}) {
   const from = visibleRoute()
   const reduced = prefersReducedMotion()
   const homeEl = document.getElementById('app-home')
-  const incoming = document.getElementById(PAGE_EL[to] || 'app-home')
-  const outgoing = document.getElementById(PAGE_EL[from] || 'app-home')
+  const incoming = document.getElementById(resolvePageElId(to))
+  const outgoing = document.getElementById(resolvePageElId(from))
   if (!homeEl || !incoming || !outgoing) {
     applyUpdate?.()
     requestAnimationFrame(() => after?.())

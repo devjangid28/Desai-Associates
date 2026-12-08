@@ -1,0 +1,227 @@
+@media (max-width: 767px) {
+  .page-about-mobile[hidden] {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    max-height: 100svh;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .mab-hero {
+    --mab-bg: #b9b5af;
+    --mab-ink: #211a19;
+    --mab-line: rgba(33, 26, 25, 0.14);
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    display: flex;
+    flex-flow: column;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .mab-parallax {
+    position: relative;
+    z-index: 1;
+    min-height: 100svh;
+    display: flex;
+    flex-flow: column;
+    width: 100%;
+    background-color: var(--mab-bg);
+    color: var(--mab-ink);
+    padding: calc(22vw + env(safe-area-inset-top)) 4vw calc(8vw + env(safe-area-inset-bottom));
+    will-change: transform, opacity;
+  }
+
+  .mab-container {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-flow: column;
+    flex: 1;
+  }
+
+  .mab-wrap {
+    display: flex;
+    flex-flow: column;
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .mab-top {
+    display: flex;
+  }
+
+  .mab-mid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .mab-bottom {
+    display: flex;
+  }
+
+  .mab-bottom-inner {
+    display: flex;
+    flex-flow: column;
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .mab-title {
+    text-align: center;
+    font-size: clamp(28px, 8.93vw, 42px);
+    line-height: 0.8;
+    letter-spacing: -0.032em;
+    max-width: 100%;
+  }
+
+  .mab-title:focus {
+    outline: none;
+  }
+
+  .mab-line-mask {
+    display: block;
+    overflow: clip;
+    line-height: inherit;
+  }
+
+  .mab-line {
+    display: block;
+    line-height: inherit;
+    will-change: transform;
+  }
+
+  .mab-title .mab-line-mask {
+    width: fit-content;
+    margin: 0 auto;
+  }
+
+  .mab-label .mab-line-mask {
+    width: fit-content;
+  }
+
+  .mab-para {
+    max-width: 100%;
+  }
+
+  .mab-u-32 {
+    height: 11px;
+    flex: none;
+  }
+
+  .mab-link {
+    display: inline-block;
+    position: relative;
+    overflow: clip;
+    white-space: nowrap;
+    text-decoration: none;
+    color: inherit;
+    will-change: transform, opacity;
+  }
+
+  .mab-link:focus {
+    outline: none;
+  }
+
+  .mab-link__label {
+    display: inline-block;
+    position: relative;
+  }
+
+  .mab-link__item {
+    display: inline-flex;
+  }
+
+  .mab-link__item--2 {
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+
+  .mab-link__char {
+    display: inline-block;
+    transition: transform 0.5s var(--ease-out);
+    transition-delay: calc(var(--i) * 0.02s);
+  }
+
+  .mab-link__item--2 .mab-link__char {
+    transform: translateY(100%);
+  }
+
+  .mab-link:active .mab-link__item--1 .mab-link__char {
+    transform: translateY(-100%);
+  }
+
+  .mab-link:active .mab-link__item--2 .mab-link__char {
+    transform: translateY(0);
+  }
+
+  .mab-decor {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .mab-line-v {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    margin-left: -0.5px;
+    background: var(--mab-line);
+  }
+
+  .mab-line-diag {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+
+  .mab-line-diag--l {
+    left: 0;
+    right: 50%;
+    background: linear-gradient(to top right, var(--mab-line) 0, var(--mab-line) 1px, rgba(33, 26, 25, 0) 1px, rgba(33, 26, 25, 0) 2px);
+  }
+
+  .mab-line-diag--r {
+    left: 50%;
+    right: 0;
+    background: linear-gradient(to top right, var(--mab-line) 0, var(--mab-line) 1px, rgba(33, 26, 25, 0) 1px, rgba(33, 26, 25, 0) 2px);
+  }
+
+  .mab-shadow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    mix-blend-mode: multiply;
+    background-image: url('/images/ab-shadow.svg');
+    background-size: cover;
+    background-position: center;
+    contain: strict;
+    will-change: transform;
+    animation: mab-shadow-drift 40s linear infinite;
+  }
+
+  @keyframes mab-shadow-drift {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-160px, 90px, 0); }
+  }
+
+  .page-about-mobile[hidden] .mab-shadow,
+  html.tr-running .mab-shadow {
+    animation-play-state: paused;
+  }
+
+  .mab-hero.mab-noanim [data-mab] {
+    visibility: visible;
+  }
+}

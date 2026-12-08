@@ -36,6 +36,9 @@ import CollectionSection from './components/CollectionSection.jsx'
 import ContactSection from './components/ContactSection.jsx'
 import SiteFooter from './components/SiteFooter.jsx'
 import MobileHeader from './components/MobileHeader.jsx'
+import MobileAboutHero from './components/MobileAboutHero.jsx'
+import MobileWhatWeDo from './components/MobileWhatWeDo.jsx'
+import MobilePartnership from './components/MobilePartnership.jsx'
 import DebugOverlay from './lib/debugOverlay.jsx'
 import './App.css'
 
@@ -94,7 +97,8 @@ export default function App() {
   const routeRef = useRef(route)
   routeRef.current = route
   const [desktop, setDesktop] = useState(desktopMatches)
-  const showAbout = desktop && route === 'about'
+  const mobile = !desktop
+  const showAbout = route === 'about'
   const showProjects = desktop && route === 'projects'
   const showContact = desktop && route === 'contact'
 
@@ -106,7 +110,8 @@ export default function App() {
       contact: 'Contact | Desai Associates',
     }
     document.title = titles[r] || titles.home
-    const heading = document.getElementById(r === 'about' ? 'ab-title' : r === 'projects' ? 'pr-title' : r === 'contact' ? 'ct-title' : 'home-title')
+    const abId = r === 'about' && window.matchMedia?.('(max-width: 767px)')?.matches ? 'ab-title-mobile' : 'ab-title'
+    const heading = document.getElementById(r === 'about' ? abId : r === 'projects' ? 'pr-title' : r === 'contact' ? 'ct-title' : 'home-title')
     heading?.focus?.()
   }, [])
 
@@ -165,32 +170,53 @@ export default function App() {
   const handleAboutNav = useCallback((e) => {
     if (e && typeof e.preventDefault === 'function') e.preventDefault()
     if (isTransitionBusy()) return
-    if (!desktop || !window.matchMedia?.(DESKTOP_MQ)?.matches) {
-      scrollToSelector('#about')
-      return
-    }
     go('about')
-  }, [desktop, go])
+  }, [go])
+
+  const mobileGoSection = useCallback((sel) => {
+    const leavingAbout = routeRef.current === 'about'
+    runPageTransition(
+      'home',
+      () => {
+        if (leavingAbout) {
+          suppressNextHashChange()
+          flushSync(() => setRoute('home'))
+          if (window.location.hash !== '') window.location.hash = ''
+        }
+        requestAnimationFrame(() => {
+          const el = document.querySelector(sel)
+          if (!el) return
+          const lenis = window.__lenis
+          if (lenis?.scrollTo) lenis.scrollTo(el, { immediate: true, force: true })
+          else {
+            const top = el.getBoundingClientRect().top + window.scrollY
+            window.scrollTo(0, top)
+          }
+        })
+      },
+      { after: () => onRouteEntered('home') },
+    )
+  }, [onRouteEntered])
 
   const handleProjectsNav = useCallback((e) => {
     if (e && typeof e.preventDefault === 'function') e.preventDefault()
     if (isTransitionBusy()) return
-    if (!desktop || !window.matchMedia?.(DESKTOP_MQ)?.matches) {
-      scrollToSelector('.prj-section')
+    if (!desktop) {
+      mobileGoSection('.prj-section')
       return
     }
     go('projects')
-  }, [desktop, go])
+  }, [desktop, go, mobileGoSection])
 
   const handleContactNav = useCallback((e) => {
     if (e && typeof e.preventDefault === 'function') e.preventDefault()
     if (isTransitionBusy()) return
-    if (!desktop || !window.matchMedia?.(DESKTOP_MQ)?.matches) {
-      scrollToSelector('#contact')
+    if (!desktop) {
+      mobileGoSection('#contact')
       return
     }
     go('contact')
-  }, [desktop, go])
+  }, [desktop, go, mobileGoSection])
 
   const handleHomeNav = useCallback(() => {
     if (isTransitionBusy()) return
@@ -200,6 +226,54 @@ export default function App() {
       scrollToTop()
     }
   }, [])
+
+  const handleMobileMenuNav = useCallback((target) => {
+    if (isTransitionBusy()) return
+    if (target === '#about') {
+      if (routeRef.current === 'about') return
+      go('about')
+      return
+    }
+    if (target === '.prj-section') {
+      mobileGoSection('.prj-section')
+      return
+    }
+    if (target === '#contact') {
+      mobileGoSection('#contact')
+      return
+    }
+    if (routeRef.current !== 'home') {
+      go('home')
+      return
+    }
+    if (window.scrollY > 0) scrollToTop()
+  }, [go, mobileGoSection])
+
+  useEffect(() => {
+    if (desktop) return
+    const onClickCapture = (e) => {
+      const link = e.target.closest?.('.mh-link, .mh-logo')
+      if (!link) return
+      e.preventDefault()
+      e.stopPropagation()
+      const btn = document.querySelector('.mh-menu')
+      if (btn && btn.classList.contains('is-open')) btn.click()
+      const href = link.getAttribute('href')
+      handleMobileMenuNav(href === '#/' ? 'top' : href)
+    }
+    document.addEventListener('click', onClickCapture, true)
+    return () => document.removeEventListener('click', onClickCapture, true)
+  }, [desktop, handleMobileMenuNav])
+
+  useEffect(() => {
+    if (desktop) return
+    document.querySelectorAll('.mh-link').forEach((a) => {
+      const h = a.getAttribute('href')
+      const cur = h === '#about' ? route === 'about' : h === '#/' ? route === 'home' : false
+      if (cur) a.setAttribute('aria-current', 'page')
+      else a.removeAttribute('aria-current')
+    })
+  }, [desktop, route])
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -262,7 +336,8 @@ export default function App() {
 
   useEffect(() => {
     if (loaded && route === 'about' && showAbout) {
-      requestAnimationFrame(() => document.getElementById('ab-title')?.focus())
+      const abId = window.matchMedia?.('(max-width: 767px)')?.matches ? 'ab-title-mobile' : 'ab-title'
+      requestAnimationFrame(() => document.getElementById(abId)?.focus())
     }
     if (loaded && route === 'projects' && showProjects) {
       requestAnimationFrame(() => document.getElementById('pr-title')?.focus())
@@ -306,6 +381,8 @@ export default function App() {
       {debug && <DebugOverlay />}
 
       <MobileHeader />
+      <MobileWhatWeDo />
+      <MobilePartnership />
 
       <Preloader
         logo={<BrandLogo />}
@@ -392,7 +469,32 @@ export default function App() {
           </SectionBoundary>
         </div>
 
-        <div id="app-about" className="page-about" hidden={!showAbout}>
+        {!desktop && (
+          <div id="app-about-mobile" className="page-about-mobile" hidden={!showAbout}>
+            <SectionBoundary>
+              <MobileAboutHero />
+            </SectionBoundary>
+            <div id="our-values">
+              <SectionBoundary>
+                <AboutValues />
+              </SectionBoundary>
+            </div>
+            <SectionBoundary>
+              <WhatWeDo />
+            </SectionBoundary>
+            <SectionBoundary>
+              <Partnership />
+            </SectionBoundary>
+            <SectionBoundary>
+              <CtaSection />
+            </SectionBoundary>
+            <SectionBoundary>
+              <SiteFooter />
+            </SectionBoundary>
+          </div>
+        )}
+
+        <div id="app-about" className="page-about" hidden={!showAbout || !desktop}>
           <SectionBoundary>
             <AboutHero />
           </SectionBoundary>

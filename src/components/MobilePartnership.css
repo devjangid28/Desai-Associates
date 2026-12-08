@@ -1,0 +1,256 @@
+/* Mobile-only "Partnership" section.
+   Every selector is prefixed with .mpt- and lives inside
+   @media (max-width: 767px); nothing here can affect desktop. */
+@media (max-width: 767px) {
+  .mpt-section {
+    position: relative;
+    height: calc(724px * 100vw / 390px);
+    overflow: hidden;
+    isolation: isolate;
+    background-color: #211a19;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-body);
+  }
+
+  .mpt-top,
+  .mpt-bottom {
+    flex: 1 1 0%;
+    min-height: 0;
+  }
+
+  .mpt-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .mpt-imgw {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .mpt-imgw img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    will-change: transform;
+  }
+
+  .mpt-grad {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.3) 100%);
+  }
+
+  .mpt-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .mpt-line-v {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #ffffff;
+    opacity: 0.2;
+  }
+
+  .mpt-line-d {
+    position: absolute;
+    left: 50%;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background: linear-gradient(
+      to top left,
+      rgba(255, 255, 255, 0) calc(50% - 0.5px),
+      #ffffff calc(50% - 0.5px),
+      #ffffff calc(50% + 0.5px),
+      rgba(255, 255, 255, 0) calc(50% + 0.5px)
+    );
+    opacity: 0.2;
+  }
+
+  .mpt-inner {
+    position: relative;
+    z-index: 3;
+    padding-left: calc(6.96px * 100vw / 390px);
+    padding-right: calc(6.96px * 100vw / 390px);
+  }
+
+  .mpt-title {
+    font-family: var(--font-display);
+    font-size: calc(28rem / var(--scale));
+    line-height: 100%;
+    letter-spacing: -0.024em;
+    font-weight: 400;
+    color: #ffffff;
+  }
+
+  .mpt-para {
+    font-family: var(--font-display);
+    font-size: calc(28rem / var(--scale));
+    line-height: 100%;
+    letter-spacing: -0.024em;
+    font-weight: 400;
+    color: #ffffff;
+  }
+
+  .mpt-u32 {
+    height: calc(24rem / var(--scale));
+  }
+
+  .mpt-btnw {
+    position: relative;
+    z-index: 1;
+  }
+
+  .mpt-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(24rem / var(--scale));
+    min-width: calc(10 * 16rem / var(--scale));
+    padding-top: calc(8rem / var(--scale));
+    padding-bottom: calc(8rem / var(--scale));
+    border: 0;
+    background: none;
+    color: #ffffff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mpt-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .mpt-btn-label {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  .mpt-btn-text {
+    display: block;
+    font-family: var(--font-body);
+    font-size: calc(11rem / var(--scale));
+    line-height: 145.455%;
+    letter-spacing: -0.008em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #ffffff;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mpt-btn-text.is-2 {
+    position: absolute;
+    inset: 0 auto auto 0;
+    transform: translateY(103%);
+    opacity: 0;
+  }
+
+  .mpt-btn.is-pressed .mpt-btn-text.is-1 {
+    transform: translateY(-103%);
+    opacity: 0;
+  }
+
+  .mpt-btn.is-pressed .mpt-btn-text.is-2 {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+
+  .mpt-btn-ico {
+    position: relative;
+    display: block;
+    flex: none;
+    width: calc(16rem / var(--scale));
+    height: calc(16rem / var(--scale));
+    color: #ffffff;
+  }
+
+  .mpt-btn-ico svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mpt-btn-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.5);
+    transform-origin: left;
+    transform: scaleX(1);
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mpt-btn.is-pressed .mpt-btn-line {
+    transform: scaleX(0.5) scaleY(2);
+  }
+
+  .mpt-caption {
+    position: absolute;
+    left: calc(6.96px * 100vw / 390px);
+    right: calc(6.96px * 100vw / 390px);
+    bottom: calc(6.96px * 100vw / 390px);
+    z-index: 3;
+  }
+
+  .mpt-tag {
+    display: flex;
+    align-items: flex-end;
+    text-decoration: none;
+    color: #ffffff;
+  }
+
+  .mpt-tag-idx {
+    width: calc(42px * 100vw / 390px);
+    flex: none;
+    font-family: var(--font-body);
+    font-size: calc(11rem / var(--scale));
+    line-height: 145.455%;
+    letter-spacing: -0.008em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .mpt-tag-col {
+    display: flex;
+    flex-direction: column;
+    gap: calc(4px * 100vw / 390px);
+  }
+
+  .mpt-tag-name {
+    font-family: var(--font-body);
+    font-size: calc(11rem / var(--scale));
+    line-height: 145.455%;
+    letter-spacing: -0.008em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .mpt-tag-meta {
+    font-family: var(--font-display);
+    font-size: calc(14rem / var(--scale));
+    line-height: 114.286%;
+    font-weight: 400;
+    color: #ffffff;
+  }
+}
