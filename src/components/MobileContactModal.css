@@ -1,0 +1,357 @@
+/* =========================================================
+   Mobile Contact modal — isolated Lenval "Get in Touch" form.
+   All selectors are scoped beneath .lenval-contact-modal.
+   ========================================================= */
+
+.lenval-contact-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  overflow-y: auto;
+  background: #f9f4ee;
+  color: #211a19;
+  font-family: 'Helvetica Now Display', Arial, sans-serif;
+  font-weight: 400;
+  line-height: 1;
+  -webkit-overflow-scrolling: touch;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lenval-contact-modal .lcm-box {
+  position: relative;
+  min-height: 100svh;
+  padding: 96px 24px 56px;
+  background-image: url('https://cdn.prod.website-files.com/69e0bb41d2ab22009f0e60c1/69e22940654c193667238d8d_line_lb-rt_dark.svg');
+  background-position: 50% 100%;
+  background-repeat: no-repeat;
+  background-size: 100% auto;
+}
+
+.lenval-contact-modal .lcm-close {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(33, 26, 25, 0.35);
+  color: #211a19;
+  background: rgba(249, 244, 238, 0.85);
+  transition: transform 0.4s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.lenval-contact-modal .lcm-close:active {
+  transform: rotate(90deg);
+}
+
+.lenval-contact-modal .lcm-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.008em;
+  text-transform: uppercase;
+  color: rgba(33, 26, 25, 0.6);
+}
+
+.lenval-contact-modal .lcm-h1 {
+  margin: 14px 0 0;
+  font-family: 'Financier Display', 'Times New Roman', serif;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.032em;
+  font-weight: 400;
+  color: #211a19;
+}
+
+.lenval-contact-modal .lcm-desc {
+  margin: 32px 0 0;
+  max-width: 300px;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: -0.016em;
+  color: rgba(33, 26, 25, 0.85);
+}
+
+.lenval-contact-modal .lcm-form {
+  margin-top: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.lenval-contact-modal .lcm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lenval-contact-modal .lcm-label-field {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  text-transform: uppercase;
+  color: rgba(33, 26, 25, 0.6);
+}
+
+.lenval-contact-modal .lcm-input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(33, 26, 25, 0.25);
+  border-radius: 0;
+  background: transparent;
+  padding: 0 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  text-transform: uppercase;
+  color: #211a19;
+  outline: none;
+  appearance: none;
+  transition: border-color 0.3s ease;
+}
+
+.lenval-contact-modal .lcm-input:focus {
+  border-bottom-color: #211a19;
+}
+
+.lenval-contact-modal .lcm-area {
+  min-height: 96px;
+  resize: vertical;
+  text-transform: none;
+  line-height: 1.4;
+}
+
+.lenval-contact-modal .lcm-phone {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.lenval-contact-modal .lcm-select {
+  flex: none;
+  width: 118px;
+  border: 0;
+  border-bottom: 1px solid rgba(33, 26, 25, 0.25);
+  border-radius: 0;
+  background: transparent;
+  padding: 0 4px 12px 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #211a19;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 6 0 2h8z' fill='%23211a19'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 2px center;
+}
+
+.lenval-contact-modal .lcm-phone-fill {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lenval-contact-modal .lcm-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.lenval-contact-modal .lcm-check input {
+  position: absolute;
+  opacity: 0;
+  z-index: -1;
+}
+
+.lenval-contact-modal .lcm-check-toggle {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border: 1px solid rgba(33, 26, 25, 0.35);
+  border-radius: 50%;
+  position: relative;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.lenval-contact-modal .lcm-check input:checked + .lcm-check-toggle {
+  background: #211a19;
+  border-color: #211a19;
+}
+
+.lenval-contact-modal .lcm-check input:checked + .lcm-check-toggle::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #f9f4ee;
+}
+
+.lenval-contact-modal .lcm-check-text {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  text-transform: uppercase;
+  line-height: 1.6;
+  color: rgba(33, 26, 25, 0.7);
+}
+
+.lenval-contact-modal .lcm-link {
+  color: #211a19;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lenval-contact-modal .lcm-submit {
+  margin-top: 8px;
+}
+
+.lenval-contact-modal .btn-submit .btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 170px;
+  padding: 12px 0;
+  font-size: 10px;
+  color: #211a19;
+}
+
+.lenval-contact-modal .btn-submit .btn_label {
+  position: relative;
+  display: block;
+  height: 14px;
+  line-height: 14px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.lenval-contact-modal .btn-submit .nav-item_label_text {
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.lenval-contact-modal .btn-submit .nav-item_label_text.is-2 {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform: translateY(100%);
+}
+
+.lenval-contact-modal .btn-submit .btn:hover .nav-item_label_text,
+.lenval-contact-modal .btn-submit .btn:active .nav-item_label_text {
+  transform: translateY(-100%);
+}
+
+.lenval-contact-modal .btn-submit .btn:hover .nav-item_label_text.is-2,
+.lenval-contact-modal .btn-submit .btn:active .nav-item_label_text.is-2 {
+  transform: translateY(0);
+}
+
+.lenval-contact-modal .btn-submit .btn_ico {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #211a19;
+  transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.lenval-contact-modal .btn-submit .btn:hover .btn_ico,
+.lenval-contact-modal .btn-submit .btn:active .btn_ico {
+  transform: translateX(4px);
+}
+
+.lenval-contact-modal .btn-submit .ico-16 {
+  width: 16px;
+  height: 16px;
+}
+
+.lenval-contact-modal .btn-submit .ico {
+  width: 100%;
+  height: 100%;
+}
+
+.lenval-contact-modal .btn-submit .btn_line {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #211a19;
+  transition: height 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.lenval-contact-modal .btn-submit .btn:hover .btn_line,
+.lenval-contact-modal .btn-submit .btn:active .btn_line {
+  height: 100%;
+}
+
+.lenval-contact-modal .btn-submit .btn_link {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  cursor: pointer;
+}
+
+.lenval-contact-modal .btn-submit .l1 {
+  font-family: 'Helvetica Now Display', Arial, sans-serif;
+  font-size: 10px;
+  line-height: 1.334;
+  letter-spacing: -0.008em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* success state */
+
+.lenval-contact-modal .lcm-success {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: none;
+}
+
+.lenval-contact-modal .lcm-success-inner {
+  text-align: center;
+  max-width: 300px;
+}
+
+.lenval-contact-modal .lcm-success-label {
+  color: rgba(33, 26, 25, 0.6);
+}
+
+.lenval-contact-modal .lcm-h2 {
+  margin: 20px 0 0;
+  font-family: 'Financier Display', 'Times New Roman', serif;
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: -0.024em;
+  font-weight: 400;
+  color: #211a19;
+}
+
+.lenval-contact-modal .lcm-success-desc {
+  margin: 24px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(33, 26, 25, 0.8);
+}
+
+@media (max-width: 340px) {
+  .lenval-contact-modal .lcm-h1 {
+    font-size: 34px;
+  }
+
+  .lenval-contact-modal .lcm-box {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}

@@ -9,7 +9,7 @@ const LINKS = [
   { label: 'Home', target: 'top' },
   { label: 'About us', target: '#about' },
   { label: 'Projects', target: '#/projects' },
-  { label: 'Contact', target: '#contact' },
+  { label: 'Contact', target: '#/contact' },
 ]
 
 const istNow = () => {

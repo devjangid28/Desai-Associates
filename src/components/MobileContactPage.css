@@ -1,0 +1,341 @@
+/* =========================================================
+   Mobile Contact page — isolated Lenval contact recreation.
+   All selectors are scoped beneath .lenval-contact-page.
+   ========================================================= */
+
+@media (max-width: 767px) {
+  .lenval-contact-page {
+    position: relative;
+    width: 100%;
+    min-height: 100svh;
+    background-color: #f9f4ee;
+    color: #211a19;
+    font-family: 'Helvetica Now Display', Arial, sans-serif;
+    font-weight: 400;
+    line-height: 1;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .lenval-contact-page img,
+  .lenval-contact-page svg,
+  .lenval-contact-page video {
+    display: block;
+  }
+
+  .lenval-contact-page a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .lenval-contact-page button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  /* ---------- typography primitives (scoped) ---------- */
+
+  .lenval-contact-page .lc-h1 {
+    font-family: 'Financier Display', 'Times New Roman', serif;
+    font-size: 44px;
+    line-height: 1;
+    letter-spacing: -0.032em;
+    font-weight: 400;
+    margin: 0;
+  }
+
+  .lenval-contact-page .lc-l1 {
+    font-family: 'Helvetica Now Display', Arial, sans-serif;
+    font-size: 10px;
+    line-height: 1.334;
+    letter-spacing: -0.008em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  /* ---------- shadow video ---------- */
+
+  .lenval-contact-page .lc-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    z-index: 0;
+    opacity: 0.5;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  .lenval-contact-page .lc-video-el {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+  }
+
+  /* ---------- decorative lines ---------- */
+
+  .lenval-contact-page .lc-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .lenval-contact-page .lc-line-diag {
+    position: absolute;
+    inset: 0;
+    opacity: 0.1;
+    background-image: url('https://cdn.prod.website-files.com/69e0bb41d2ab22009f0e60c1/69e22940654c193667238d8d_line_lb-rt_dark.svg');
+    background-position: 50%;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+
+  .lenval-contact-page .lc-line-h {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 50%;
+    opacity: 0.1;
+    background-image: url('https://cdn.prod.website-files.com/69e0bb41d2ab22009f0e60c1/69e22940578ef7e822fc1453_line_l-r_dark.svg');
+    background-position: 50%;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+
+  /* ---------- content ---------- */
+
+  .lenval-contact-page .lc-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 120px 24px 180px;
+  }
+
+  .lenval-contact-page .lc-title {
+    align-self: center;
+    text-align: center;
+  }
+
+  .lenval-contact-page .lc-partnership {
+    margin-top: 48px;
+    font-family: 'Financier Display', 'Times New Roman', serif;
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -0.024em;
+    font-weight: 400;
+    max-width: 320px;
+  }
+
+  .lenval-contact-page .lc-write {
+    margin-top: 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .lenval-contact-page .lc-write-label {
+    color: rgba(33, 26, 25, 0.6);
+  }
+
+  .lenval-contact-page .lc-mail {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: flex-start;
+    font-family: 'Financier Display', 'Times New Roman', serif;
+    font-size: 22px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #211a19;
+    outline-offset: 4px;
+  }
+
+  .lenval-contact-page .lc-mail-line {
+    display: block;
+    width: 100%;
+    height: 1px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+
+  .lenval-contact-page .lc-mail-line span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #211a19;
+    transform: translateY(100%);
+    transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .lenval-contact-page .lc-mail:hover .lc-mail-line span,
+  .lenval-contact-page .lc-mail:active .lc-mail-line span,
+  .lenval-contact-page .lc-mail:focus-visible .lc-mail-line span {
+    transform: translateY(0);
+  }
+
+  .lenval-contact-page .lc-social {
+    margin-top: 56px;
+    width: 100%;
+    height: 1px;
+    background: rgba(33, 26, 25, 0.15);
+  }
+
+  .lenval-contact-page .lc-desc {
+    margin-top: 56px;
+    max-width: 300px;
+    font-size: 14px;
+    line-height: 1.6;
+    letter-spacing: -0.016em;
+    font-weight: 400;
+  }
+
+  /* ---------- CTA ---------- */
+
+  .lenval-contact-page .lc-cta {
+    margin-top: 56px;
+  }
+
+  .lenval-contact-page .lc-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-width: 170px;
+    padding: 12px 0;
+    font-size: 10px;
+    color: #211a19;
+  }
+
+  .lenval-contact-page .lc-btn-label {
+    position: relative;
+    display: block;
+    height: 14px;
+    line-height: 14px;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .lenval-contact-page .lc-btn-label-text {
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .lenval-contact-page .lc-btn-label-text.is-2 {
+    position: absolute;
+    inset: 0 auto auto 0;
+    transform: translateY(100%);
+  }
+
+  .lenval-contact-page .lc-btn:hover .lc-btn-label-text,
+  .lenval-contact-page .lc-btn:active .lc-btn-label-text {
+    transform: translateY(-100%);
+  }
+
+  .lenval-contact-page .lc-btn:hover .lc-btn-label-text.is-2,
+  .lenval-contact-page .lc-btn:active .lc-btn-label-text.is-2 {
+    transform: translateY(0);
+  }
+
+  .lenval-contact-page .lc-btn-ico {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px solid #211a19;
+    transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .lenval-contact-page .lc-btn-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #211a19;
+    transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .lenval-contact-page .lc-btn:hover .lc-btn-ico,
+  .lenval-contact-page .lc-btn:active .lc-btn-ico {
+    transform: rotate(45deg);
+  }
+
+  .lenval-contact-page .lc-btn:hover .lc-btn-dot,
+  .lenval-contact-page .lc-btn:active .lc-btn-dot {
+    transform: scale(1.5);
+  }
+
+  .lenval-contact-page .lc-btn-line {
+    position: absolute;
+    z-index: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: #211a19;
+    transition: height 0.5s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .lenval-contact-page .lc-btn:hover .lc-btn-line,
+  .lenval-contact-page .lc-btn:active .lc-btn-line {
+    height: 100%;
+  }
+
+  /* ---------- split-text reveal primitives (scoped) ---------- */
+
+  .lenval-contact-page .split-line,
+  .lenval-contact-page .split-word {
+    display: inline-block;
+  }
+
+  .lenval-contact-page .split-line {
+    display: block;
+  }
+
+  .lenval-contact-page .split-line-mask {
+    display: block;
+    line-height: inherit;
+    vertical-align: top;
+    overflow: clip;
+  }
+
+  .lenval-contact-page .lc-h1 .split-line-mask,
+  .lenval-contact-page .lc-partnership .split-line-mask,
+  .lenval-contact-page .lc-desc .split-line-mask,
+  .lenval-contact-page .lc-mail .split-line-mask {
+    padding-inline: 8px;
+    margin-inline: -8px;
+    padding-bottom: 8px;
+    margin-bottom: -8px;
+  }
+
+  /* ---------- responsive safety (narrow phones) ---------- */
+
+  @media (max-width: 340px) {
+    .lenval-contact-page .lc-h1 {
+      font-size: 38px;
+    }
+
+    .lenval-contact-page .lc-partnership {
+      font-size: 19px;
+    }
+
+    .lenval-contact-page .lc-mail {
+      font-size: 20px;
+    }
+  }
+}

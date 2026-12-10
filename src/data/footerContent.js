@@ -7,9 +7,6 @@ export const footerContent = {
   PHONE: '',
   SOCIALS: [
     { label: 'Instagram', url: '#' },
-    { label: 'LinkedIn', url: '#' },
-    { label: 'Pinterest', url: '#' },
-    { label: 'Behance', url: '#' },
   ],
   LINKS: [
     { label: 'Privacy', url: null },

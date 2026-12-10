@@ -1,4 +1,4 @@
-.page {
+﻿.page {
   background-color: var(--cream);
   color: var(--ink);
   display: flex;
@@ -21,7 +21,7 @@
 }
 
 .demo-header {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
@@ -153,3 +153,12 @@ html.tr-running ::view-transition-old(root),
 html.tr-running ::view-transition-new(root) {
   will-change: clip-path;
 }
+
+
+
+/* Back-to-top text matches the About footer size on Projects and Contact (scoped to their route containers) */
+#app-projects .site-footer .sf-top__btn,
+#app-contact .site-footer .sf-top__btn {
+  font-size: 13px;
+}
+

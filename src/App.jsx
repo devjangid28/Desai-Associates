@@ -15,6 +15,7 @@ import ProjectsHero from './components/ProjectsHero.jsx'
 import ProjectsList from './components/ProjectsList.jsx'
 import ProjectsCta from './components/ProjectsCta.jsx'
 import ContactPage from './components/ContactPage.jsx'
+import MobileContactPage from './components/MobileContactPage.jsx'
 import {
   currentRoute,
   eatHashGuard,
@@ -103,7 +104,9 @@ export default function App() {
   const showProjects = desktop && route === 'projects'
   const showContact = desktop && route === 'contact'
   const showProjectsMobile = !desktop && route === 'projects'
+  const showContactMobile = !desktop && route === 'contact'
   const showProjectsAny = showProjects || showProjectsMobile
+  const showContactAny = showContact || showContactMobile
 
   const onRouteEntered = useCallback((r) => {
     const titles = {
@@ -215,11 +218,11 @@ export default function App() {
     if (e && typeof e.preventDefault === 'function') e.preventDefault()
     if (isTransitionBusy()) return
     if (!desktop) {
-      mobileGoSection('#contact')
+      go('contact')
       return
     }
     go('contact')
-  }, [desktop, go, mobileGoSection])
+  }, [desktop, go])
 
   const handleHomeNav = useCallback(() => {
     if (isTransitionBusy()) return
@@ -240,6 +243,11 @@ export default function App() {
     if (target === '#/projects') {
       if (routeRef.current === 'projects') return
       go('projects')
+      return
+    }
+    if (target === '#/contact') {
+      if (routeRef.current === 'contact') return
+      go('contact')
       return
     }
     if (target === '.prj-section') {
@@ -278,7 +286,7 @@ export default function App() {
     document.querySelectorAll('.mh-link').forEach((a) => {
       const h = a.getAttribute('href')
       const cur =
-        h === '#about' ? route === 'about' : h === '#/' ? route === 'home' : h === '#/projects' ? route === 'projects' : false
+        h === '#about' ? route === 'about' : h === '#/' ? route === 'home' : h === '#/projects' ? route === 'projects' : h === '#/contact' ? route === 'contact' : false
       if (cur) a.setAttribute('aria-current', 'page')
       else a.removeAttribute('aria-current')
     })
@@ -357,14 +365,14 @@ export default function App() {
   }, [loaded, route, showAbout, showProjects, showContact])
 
   useEffect(() => {
-    const bg = showAbout ? '#b9b5af' : showProjects || showContact ? '#f9f4ee' : ''
+    const bg = showAbout ? '#b9b5af' : showProjects || showContact || showContactMobile ? '#f9f4ee' : ''
     document.documentElement.style.backgroundColor = bg
     document.body.style.backgroundColor = bg
     return () => {
       document.documentElement.style.backgroundColor = ''
       document.body.style.backgroundColor = ''
     }
-  }, [showAbout, showProjects, showContact])
+  }, [showAbout, showProjects, showContact, showContactMobile])
 
   useEffect(() => {
     if (!showAbout) return
@@ -389,7 +397,7 @@ export default function App() {
     <>
       {debug && <DebugOverlay />}
 
-      {!showProjectsMobile && <MobileHeader />}
+      <MobileHeader />
       <MobileWhatWeDo />
       <MobilePartnership />
 
@@ -404,7 +412,7 @@ export default function App() {
         shadowVideo="/videos/shadow_leaves.webm"
       />
 
-      <div className={`page${showAbout || showProjects || showContact || showProjectsMobile ? ' page-freeze' : ''}`} ref={pageRef} aria-hidden={!loaded}>
+      <div className={`page${showAbout || showProjects || showContact || showProjectsMobile || showContactMobile ? ' page-freeze' : ''}`} ref={pageRef} aria-hidden={!loaded}>
         <header className={`demo-header${showAbout || showProjects || showContact ? ' theme-light' : ''}`}>
           <div
             className="demo-header__logo"
@@ -449,7 +457,7 @@ export default function App() {
           </nav>
         </header>
 
-        <div id="app-home" className="page-home" hidden={showAbout || showProjects || showContact || showProjectsMobile}>
+        <div id="app-home" className="page-home" hidden={showAbout || showProjects || showContact || showProjectsMobile || showContactMobile}>
           <section className="demo-hero">
             <HeroVideo ready={loaded} />
           </section>
@@ -548,10 +556,15 @@ export default function App() {
           )}
         </div>
 
-        <div id="app-contact" className="page-contact" hidden={!showContact}>
+        <div id="app-contact" className="page-contact" hidden={!showContactAny}>
           {showContact && (
             <SectionBoundary>
               <ContactPage />
+            </SectionBoundary>
+          )}
+          {showContactMobile && (
+            <SectionBoundary>
+              <MobileContactPage />
             </SectionBoundary>
           )}
         </div>
