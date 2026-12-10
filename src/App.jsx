@@ -30,6 +30,7 @@ import WalkthroughSection from './components/WalkthroughSection.jsx'
 import MobileBetweenSection from './components/MobileBetweenSection.jsx'
 import MobileTermsSection from './components/MobileTermsSection.jsx'
 import MobileProjectsSection from './components/MobileProjectsSection.jsx'
+import MobileProjectsPage from './components/MobileProjectsPage.jsx'
 import ScrollSection from './components/ScrollSection.jsx'
 import InteriorsSection from './components/InteriorsSection.jsx'
 import CollectionSection from './components/CollectionSection.jsx'
@@ -101,6 +102,8 @@ export default function App() {
   const showAbout = route === 'about'
   const showProjects = desktop && route === 'projects'
   const showContact = desktop && route === 'contact'
+  const showProjectsMobile = !desktop && route === 'projects'
+  const showProjectsAny = showProjects || showProjectsMobile
 
   const onRouteEntered = useCallback((r) => {
     const titles = {
@@ -202,11 +205,11 @@ export default function App() {
     if (e && typeof e.preventDefault === 'function') e.preventDefault()
     if (isTransitionBusy()) return
     if (!desktop) {
-      mobileGoSection('.prj-section')
+      go('projects')
       return
     }
     go('projects')
-  }, [desktop, go, mobileGoSection])
+  }, [desktop, go])
 
   const handleContactNav = useCallback((e) => {
     if (e && typeof e.preventDefault === 'function') e.preventDefault()
@@ -232,6 +235,11 @@ export default function App() {
     if (target === '#about') {
       if (routeRef.current === 'about') return
       go('about')
+      return
+    }
+    if (target === '#/projects') {
+      if (routeRef.current === 'projects') return
+      go('projects')
       return
     }
     if (target === '.prj-section') {
@@ -269,7 +277,8 @@ export default function App() {
     if (desktop) return
     document.querySelectorAll('.mh-link').forEach((a) => {
       const h = a.getAttribute('href')
-      const cur = h === '#about' ? route === 'about' : h === '#/' ? route === 'home' : false
+      const cur =
+        h === '#about' ? route === 'about' : h === '#/' ? route === 'home' : h === '#/projects' ? route === 'projects' : false
       if (cur) a.setAttribute('aria-current', 'page')
       else a.removeAttribute('aria-current')
     })
@@ -380,7 +389,7 @@ export default function App() {
     <>
       {debug && <DebugOverlay />}
 
-      <MobileHeader />
+      {!showProjectsMobile && <MobileHeader />}
       <MobileWhatWeDo />
       <MobilePartnership />
 
@@ -395,7 +404,7 @@ export default function App() {
         shadowVideo="/videos/shadow_leaves.webm"
       />
 
-      <div className={`page${showAbout || showProjects || showContact ? ' page-freeze' : ''}`} ref={pageRef} aria-hidden={!loaded}>
+      <div className={`page${showAbout || showProjects || showContact || showProjectsMobile ? ' page-freeze' : ''}`} ref={pageRef} aria-hidden={!loaded}>
         <header className={`demo-header${showAbout || showProjects || showContact ? ' theme-light' : ''}`}>
           <div
             className="demo-header__logo"
@@ -440,7 +449,7 @@ export default function App() {
           </nav>
         </header>
 
-        <div id="app-home" className="page-home" hidden={showAbout || showProjects || showContact}>
+        <div id="app-home" className="page-home" hidden={showAbout || showProjects || showContact || showProjectsMobile}>
           <section className="demo-hero">
             <HeroVideo ready={loaded} />
           </section>
@@ -515,7 +524,7 @@ export default function App() {
           </SectionBoundary>
         </div>
 
-        <div id="app-projects" className="page-projects" hidden={!showProjects}>
+        <div id="app-projects" className="page-projects" hidden={!showProjectsAny}>
           {showProjects && (
             <>
               <SectionBoundary>
@@ -531,6 +540,11 @@ export default function App() {
                 <SiteFooter />
               </SectionBoundary>
             </>
+          )}
+          {showProjectsMobile && (
+            <SectionBoundary>
+              <MobileProjectsPage go={go} />
+            </SectionBoundary>
           )}
         </div>
 

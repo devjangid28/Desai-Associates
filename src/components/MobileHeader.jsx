@@ -8,7 +8,7 @@ const MQ = '(max-width: 767px)'
 const LINKS = [
   { label: 'Home', target: 'top' },
   { label: 'About us', target: '#about' },
-  { label: 'Projects', target: '.prj-section' },
+  { label: 'Projects', target: '#/projects' },
   { label: 'Contact', target: '#contact' },
 ]
 
