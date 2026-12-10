@@ -3,7 +3,7 @@
   z-index: 1;
   background-color: var(--ink);
   color: var(--cream);
-  padding: 0 var(--offset-r) 0 var(--offset-l);
+  padding: 0;
   overflow: clip;
   isolation: isolate;
 }
@@ -29,7 +29,7 @@
 .projects-cms_list {
   display: flex;
   flex-flow: column;
-  gap: var(--u96);
+  gap: 0;
 }
 
 .project-card {
@@ -122,9 +122,9 @@
 
 .project-card_tip {
   position: absolute;
-  right: var(--u48);
-  bottom: var(--u48);
-  z-index: 2;
+  left: 0;
+  top: 0;
+  z-index: 4;
   padding: 10px 18px;
   font-family: var(--font-body);
   font-size: 10px;
@@ -136,27 +136,20 @@
   background: var(--cream);
   border-radius: 999px;
   opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  will-change: transform;
   pointer-events: none;
-}
-
-.project-card:hover .project-card_tip,
-.project-card:focus-within .project-card_tip {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .projects .u-8 { height: var(--u8); flex: none; }
 
 @media (max-width: 991px) {
   .projects {
-    padding-left: var(--offset-l);
-    padding-right: var(--offset-r);
+    padding-left: 0;
+    padding-right: 0;
   }
 
   .projects-cms_list {
-    gap: var(--u48);
+    gap: 0;
   }
 
   .project-card_img {
@@ -172,8 +165,4 @@
     font-size: clamp(22px, 5.5vw, 32px);
   }
 
-  .project-card_tip {
-    right: var(--u24);
-    bottom: var(--u24);
-  }
 }

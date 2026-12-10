@@ -96,7 +96,7 @@ export default function ProjectsList() {
 
     const ctx = gsap.context(() => {
       root.querySelectorAll('.project-card').forEach((card) => {
-        const img = card.querySelector('[data-parallax-img]')
+        const img = card.querySelector('[data-parallax-img-in]')
 
         if (img) {
           img.addEventListener('load', () => ScrollTrigger.refresh(), { once: true })
@@ -106,9 +106,9 @@ export default function ProjectsList() {
         if (img && !reduced) {
           gsap.fromTo(
             img,
-            { yPercent: -8 },
+            { yPercent: -10 },
             {
-              yPercent: 8,
+              yPercent: 10,
               ease: 'none',
               immediateRender: false,
               scrollTrigger: {
@@ -155,6 +155,30 @@ export default function ProjectsList() {
           link.addEventListener('mouseenter', enter)
           link.addEventListener('mouseleave', leave)
         }
+
+        const tip = card.querySelector('.project-card_tip')
+        if (tip && link && !reduced) {
+          const xTo = gsap.quickTo(tip, 'x', { duration: 0.4, ease: 'power3.out' })
+          const yTo = gsap.quickTo(tip, 'y', { duration: 0.4, ease: 'power3.out' })
+          const show = () => {
+            if (tip._shown) return
+            tip._shown = true
+            gsap.to(tip, { opacity: 1, scale: 1, duration: 0.4, ease: 'power3.out', overwrite: 'auto' })
+          }
+          const hide = () => {
+            tip._shown = false
+            gsap.to(tip, { opacity: 0, scale: 0.8, duration: 0.35, ease: 'power3.out', overwrite: 'auto' })
+          }
+          card.addEventListener('mousemove', (e) => {
+            const r = card.getBoundingClientRect()
+            const x = e.clientX - r.left
+            const y = e.clientY - r.top
+            xTo(x + 14)
+            yTo(y - 14)
+            show()
+          })
+          card.addEventListener('mouseleave', hide)
+        }
       })
     }, root)
 
@@ -170,20 +194,21 @@ export default function ProjectsList() {
               <div role="list" className="projects-cms_list">
                 {PROJECTS.map((p) => (
                   <div role="listitem" className="projects-cms_list_item" key={p.title}>
-                    <div className="project-card" data-parallax="w">
+                    <div className="project-card" data-mob="off" data-parallax="w">
                       {p.href && (
                         <a
                           className="project-card_link"
                           href={p.href}
                           aria-label={p.title}
-                          data-tip
+                          floating-tip-trigger="view-project"
                         />
                       )}
                       <div className="project-card_img">
                         <div className="project_img">
                           <div className="img-w">
                             <img
-                              data-parallax-img
+                              data-parallax-img-in=""
+                              data-parallax-img-out=""
                               className="img-p-s"
                               src={p.img}
                               srcSet={p.srcset.map((s) => `${s.src} ${s.w}w`).join(', ')}
