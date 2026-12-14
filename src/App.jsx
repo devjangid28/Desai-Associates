@@ -92,7 +92,7 @@ export default function App() {
   const pageRef = useRef(null)
   const lenisRef = useRef(null)
   const [loaded, setLoaded] = useState(false)
-  const [short] = useState(readVisited)
+  const [short, setShort] = useState(readVisited)
   const debug = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('debug')
   const noSection = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('nosection')
   const [route, setRoute] = useState(() => currentRoute())
@@ -326,6 +326,7 @@ export default function App() {
     } catch {
       /* private mode */
     }
+    setShort(true)
     setLoaded(true)
   }, [])
 

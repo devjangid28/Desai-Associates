@@ -34,6 +34,7 @@ export default function Preloader({
   skip = false,
 }) {
   const rootRef = useRef(null)
+  const didIntroRef = useRef(false)
 
   useEffect(() => {
     const root = rootRef.current
@@ -130,7 +131,16 @@ export default function Preloader({
 
     // ---------- short (returning visitor) variant ----------
     if (short || skip) {
-      if (page && !skip) gsap.fromTo(page, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: 'Out' })
+      // If a full intro ever ran (or was interrupted mid-run) in this
+      // instance, never replay it: clear any leftover page scale so the
+      // home page renders at its normal size immediately.
+      if (page && !skip) {
+        if (didIntroRef.current) {
+          gsap.set(page, { clearProps: 'scale,transformOrigin,opacity,transform' })
+        } else {
+          gsap.fromTo(page, { opacity: 0 }, { opacity: 1, duration: DUR_L, ease: 'Out' })
+        }
+      }
       gsap.set(root, { display: 'none' })
       unlockScroll()
       onComplete?.()
@@ -138,6 +148,7 @@ export default function Preloader({
     }
 
     // ---------- full intro ----------
+    didIntroRef.current = true
     lockScroll()
     gsap.set([hEl, ...pEls, ...ctnEls], { visibility: 'visible' })
     gsap.set([...words, logoCtn], { translateZ: 10 })
