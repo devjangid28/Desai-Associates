@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { SplitText } from 'gsap/SplitText'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './Partnership.css'
+import './IntegritySection.css'
 
 gsap.registerPlugin(SplitText, ScrollTrigger)
 
@@ -118,7 +119,7 @@ export default function IntegritySection() {
   }, [])
 
   return (
-    <section ref={rootRef} data-bg="color" className="section clip partnership theme_on-color">
+    <section ref={rootRef} data-bg="color" className="section clip partnership about-text-fix theme_on-color">
       <div className="container">
         <div className="partnership-w">
           <div className="partnership-s">
