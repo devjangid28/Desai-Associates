@@ -10,6 +10,7 @@ import AboutHero from './components/AboutHero.jsx'
 import AboutValues from './components/AboutValues.jsx'
 import WhatWeDo from './components/WhatWeDo.jsx'
 import Partnership from './components/Partnership.jsx'
+import IntegritySection from './components/IntegritySection.jsx'
 import CtaSection from './components/CtaSection.jsx'
 import ProjectsHero from './components/ProjectsHero.jsx'
 import ProjectsList from './components/ProjectsList.jsx'
@@ -504,7 +505,7 @@ export default function App() {
               <Partnership />
             </SectionBoundary>
             <SectionBoundary>
-              <CtaSection />
+              <IntegritySection />
             </SectionBoundary>
             <SectionBoundary>
               <SiteFooter />
@@ -524,6 +525,9 @@ export default function App() {
           </SectionBoundary>
           <SectionBoundary>
             <Partnership />
+          </SectionBoundary>
+          <SectionBoundary>
+            <IntegritySection />
           </SectionBoundary>
           <SectionBoundary>
             <CtaSection />
